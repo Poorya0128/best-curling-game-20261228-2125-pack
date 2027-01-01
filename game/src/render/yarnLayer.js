@@ -4,7 +4,6 @@
   'use strict';
 
   const { STONE, TEAMS } = YS.config;
-  const { circle } = YS.felt;
 
   /** Strand path in screen pixels, bent round any stone pressing into it. */
   function strandPoints(view, yarn, byId) {
@@ -55,14 +54,48 @@
     points.forEach(([x, y], index) => (index ? ctx.lineTo(x + dx, y + dy) : ctx.moveTo(x + dx, y + dy)));
   }
 
+  /** A steady pseudo-random number in [0, 1) for fibre `i` on side `k`, so the fuzz does not flicker. */
+  const fibre = (i, k) => {
+    const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+    return v - Math.floor(v);
+  };
+
+  /**
+   * Two-ply wool along `points` (each [x, y, nx, ny]): its shadow, a halo of loose
+   * fibres, the plies twisting round each other with a lit bump between grooves,
+   * and a glint along the top.
+   */
   function drawStrand(ctx, points, team, width, strain) {
     const { color, dark, light } = TEAMS[team];
+    const alpha = ctx.globalAlpha;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     trace(ctx, points, 4, 7);
     ctx.strokeStyle = 'rgba(16,44,66,0.30)';
     ctx.lineWidth = width;
     ctx.stroke();
+    // Wool is never a clean line: a soft fuzz of its own colour blurs the edge.
+    trace(ctx, points);
+    ctx.globalAlpha = alpha * 0.3;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width + 8;
+    ctx.stroke();
+    // Loose fibres stand off both sides, longer as the strand nears its limit.
+    ctx.globalAlpha = alpha * 0.75;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    for (let i = 1; i < points.length - 1; i++) {
+      const [x, y, nx, ny] = points[i];
+      for (const side of [-1, 1]) {
+        const reach = width * 0.5 + 1.5 + fibre(i, side) * (3 + strain * 4);
+        const lean = (fibre(i, side + 5) - 0.5) * 6;
+        ctx.moveTo(x + nx * side * width * 0.3, y + ny * side * width * 0.3);
+        ctx.lineTo(x + nx * side * reach + ny * lean, y + ny * side * reach - nx * lean);
+      }
+    }
+    ctx.stroke();
+    ctx.globalAlpha = alpha;
     trace(ctx, points);
     ctx.strokeStyle = dark;
     ctx.lineWidth = width + 2.5;
@@ -70,47 +103,41 @@
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
     ctx.stroke();
-    // The second ply: short slanted strokes that read as a twist.
-    ctx.strokeStyle = light;
-    ctx.lineWidth = width * 0.32;
-    ctx.beginPath();
-    for (let i = 1; i < points.length - 1; i++) {
-      const [x, y, nx, ny] = points[i];
-      const tx = ny;
-      const ty = -nx;
-      ctx.moveTo(x + nx * width * 0.38 - tx * width * 0.4, y + ny * width * 0.38 - ty * width * 0.4);
-      ctx.lineTo(x - nx * width * 0.38 + tx * width * 0.4, y - ny * width * 0.38 + ty * width * 0.4);
-    }
-    ctx.stroke();
-    if (strain > 0.6) {
-      // Fibres stand up as the strand nears its limit.
-      ctx.strokeStyle = `rgba(255,255,255,${Math.min(1, strain)})`;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      for (let i = 2; i < points.length - 2; i += 2) {
+    // The plies: a dark groove where one ply passes behind the other, and the
+    // near ply swelling into the light between grooves.
+    const slant = (inset, path) => {
+      for (let i = 1; i < points.length - 1; i++) {
         const [x, y, nx, ny] = points[i];
-        const side = i % 4 ? 1 : -1;
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + nx * side * width * (0.8 + strain) + ny * 4, y + ny * side * width * (0.8 + strain) - nx * 4);
+        const sx = x + ny * inset;
+        const sy = y - nx * inset;
+        path.moveTo(sx + nx * width * 0.42 - ny * width * 0.34, sy + ny * width * 0.42 + nx * width * 0.34);
+        path.lineTo(sx - nx * width * 0.42 + ny * width * 0.34, sy - ny * width * 0.42 - nx * width * 0.34);
       }
-      ctx.stroke();
-    }
+      return path;
+    };
+    ctx.strokeStyle = dark;
+    ctx.lineWidth = Math.max(1, width * 0.2);
+    ctx.stroke(slant(0, new Path2D()));
+    ctx.strokeStyle = light;
+    ctx.lineWidth = width * 0.3;
+    ctx.stroke(slant(-3.2, new Path2D()));
+    // A glint along the upper edge rounds the strand.
+    trace(ctx, points, 0, -width * 0.22);
+    ctx.globalAlpha = alpha * 0.35;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(1, width * 0.16);
+    ctx.stroke();
+    ctx.globalAlpha = alpha;
   }
 
+  /** The loop of yarn round a tied stone: a short strand closed on itself. */
   function drawLoop(ctx, x, y, radius, team) {
-    const { color, dark, light } = TEAMS[team];
-    ctx.lineWidth = 5.5;
-    ctx.strokeStyle = dark;
-    circle(ctx, x, y, radius);
-    ctx.stroke();
-    ctx.lineWidth = 3.4;
-    ctx.strokeStyle = color;
-    ctx.stroke();
-    ctx.lineWidth = 1.6;
-    ctx.strokeStyle = light;
-    ctx.setLineDash([3, 5]);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    const points = [];
+    for (let i = 0; i <= 30; i++) {
+      const angle = (i / 30) * Math.PI * 2;
+      points.push([x + Math.cos(angle) * radius, y + Math.sin(angle) * radius, Math.cos(angle), Math.sin(angle)]);
+    }
+    drawStrand(ctx, points, team, 4.6, 0);
   }
 
   /**

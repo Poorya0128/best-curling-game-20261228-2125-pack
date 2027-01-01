@@ -1,5 +1,5 @@
-// The material everything around the ice is made of: felt with fibres, cut edges,
-// running stitches and soft shadows.
+// The material everything around the ice is made of: felt with fibres, knitted
+// wool, cut edges, running stitches and soft shadows.
 (function (YS) {
   'use strict';
 
@@ -58,6 +58,39 @@
     return fibreTile;
   }
 
+  let knitTile = null;
+
+  /** Stockinette: columns of V-shaped loops lit from above, laid over flat colour. */
+  function knit() {
+    if (knitTile) return knitTile;
+    const w = 8;
+    const h = 7;
+    knitTile = makeCanvas(w * 4, h * 4);
+    const ctx = knitTile.getContext('2d');
+    ctx.lineCap = 'round';
+    // The valley between two columns of loops.
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    for (let col = 0; col < 4; col++) ctx.fillRect(col * w - 0.6, 0, 1.2, h * 4);
+    for (const [dy, width, color] of [[0.9, 3.4, 'rgba(0,0,0,0.3)'], [0, 2.2, 'rgba(255,255,255,0.22)']]) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      // One loop beyond each edge, so the tile has no seams.
+      for (let row = -1; row <= 4; row++) {
+        for (let col = -1; col <= 4; col++) {
+          const x = col * w;
+          const y = row * h + dy;
+          ctx.moveTo(x + 1.2, y + 0.8);
+          ctx.quadraticCurveTo(x + 1.5, y + 5, x + w / 2, y + h);
+          ctx.moveTo(x + w - 1.2, y + 0.8);
+          ctx.quadraticCurveTo(x + w - 1.5, y + 5, x + w / 2, y + h);
+        }
+      }
+      ctx.stroke();
+    }
+    return knitTile;
+  }
+
   function roundedRect(ctx, x, y, width, height, radius) {
     ctx.beginPath();
     ctx.roundRect(x, y, width, height, radius);
@@ -76,10 +109,11 @@
 
   /**
    * Cuts a piece of felt in the shape `trace` draws. Options: shadow (px offset),
-   * stitch (colour of the running stitch), texture (false to skip the fibres).
+   * stitch (colour of the running stitch), texture ('knit' for knitted wool,
+   * false to skip the fibres), knit (how strongly the knitting shows, 0 to 1).
    */
   function patch(ctx, trace, color, options = {}) {
-    const { shadow = 5, stitch = null, texture = true, stitchWidth = 1.6 } = options;
+    const { shadow = 5, stitch = null, texture = true, stitchWidth = 1.6, knit: knitted = texture === 'knit' ? 1 : 0 } = options;
     ctx.save();
     if (shadow) {
       ctx.save();
@@ -92,6 +126,13 @@
     trace(ctx);
     ctx.fillStyle = color;
     ctx.fill();
+    if (knitted) {
+      ctx.save();
+      ctx.globalAlpha *= knitted;
+      ctx.fillStyle = ctx.createPattern(knit(), 'repeat');
+      ctx.fill();
+      ctx.restore();
+    }
     if (texture) {
       ctx.fillStyle = ctx.createPattern(fibres(), 'repeat');
       ctx.fill();
@@ -99,11 +140,18 @@
     if (stitch) {
       trace(ctx);
       ctx.clip();
-      trace(ctx);
       // Half of this wide dashed line is clipped away; what is left looks sewn.
-      ctx.strokeStyle = stitch;
+      // Each stitch first presses a dent into the cloth, then the thread lies in it.
       ctx.lineWidth = stitchWidth * 5;
       ctx.setLineDash([stitchWidth, stitchWidth * 3.4]);
+      ctx.save();
+      ctx.translate(0.6, 0.9);
+      trace(ctx);
+      ctx.strokeStyle = 'rgba(0,0,0,0.32)';
+      ctx.stroke();
+      ctx.restore();
+      trace(ctx);
+      ctx.strokeStyle = stitch;
       ctx.stroke();
     }
     ctx.restore();

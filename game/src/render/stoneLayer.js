@@ -1,4 +1,4 @@
-// Granite stones with felt caps, sewn once as sprites and then stamped.
+// Granite stones with knitted caps, sewn once as sprites and then stamped.
 (function (YS) {
   'use strict';
 
@@ -56,7 +56,7 @@
   function paintCap(team) {
     return (ctx, r) => {
       const { color, dark, light } = TEAMS[team];
-      patch(ctx, (c) => circle(c, 0, 0, r * 0.68), color, { shadow: 2, stitch: 'rgba(255,255,255,0.8)', stitchWidth: 1 });
+      patch(ctx, (c) => circle(c, 0, 0, r * 0.68), color, { shadow: 2, stitch: 'rgba(255,255,255,0.8)', stitchWidth: 1, texture: 'knit' });
       // The handle shows which way the stone is turning.
       patch(ctx, (c) => roundedRect(c, -r * 0.18, -r * 0.2, r * 0.98, r * 0.4, r * 0.2), dark, { shadow: 2.5, texture: false });
       ctx.fillStyle = light;

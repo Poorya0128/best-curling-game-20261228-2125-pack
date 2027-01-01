@@ -26,21 +26,25 @@
     ui.hits.push({ x, y, width, height, action });
   }
 
+  /** A board of knitted felt with a sewn edge; the knitting stays faint so type on it reads. */
   function panel(ctx, x, y, width, height, color = PALETTE.loden, options = {}) {
     patch(ctx, (c) => roundedRect(c, x, y, width, height, options.radius || 14), color, {
       shadow: options.shadow === undefined ? 6 : options.shadow,
       stitch: options.stitch || 'rgba(246,240,226,0.6)',
+      knit: 0.45,
     });
   }
 
+  /** A line of plain type; `width`, when given, is the most it may take, whatever the font. */
   function caption(ctx, text, x, y, options = {}) {
-    const { size = 15, color = PALETTE.snow, align = 'left', weight = 600 } = options;
+    const { size = 15, color = PALETTE.snow, align = 'left', weight = 600, width } = options;
     ctx.save();
     ctx.font = `${weight} ${size}px ${FONT}`;
     ctx.textAlign = align;
     ctx.textBaseline = 'middle';
     ctx.fillStyle = color;
-    ctx.fillText(text, x, y);
+    if (width) ctx.fillText(text, x, y, width);
+    else ctx.fillText(text, x, y);
     ctx.restore();
   }
 

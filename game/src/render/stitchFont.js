@@ -56,18 +56,24 @@
 
   const widthOf = (text, cell) => Math.max(0, text.length * 6 - 1) * cell;
 
-  /** Sews the text once onto its own canvas, which later frames just copy. */
-  function render(text, cell, color, ratio) {
-    const key = `${text}|${cell}|${color}|${ratio}`;
+  /**
+   * Sews the text once onto its own canvas, which later frames just copy. Each
+   * cross is two threads: the first stitch lies under in shade, the second
+   * crosses over it with a glint along its top; a shadow is sewn `plain`.
+   */
+  function render(text, cell, color, ratio, plain) {
+    const key = `${text}|${cell}|${color}|${ratio}|${plain}`;
     let canvas = cache.get(key);
     if (canvas) return canvas;
     canvas = YS.felt.makeCanvas((widthOf(text, cell) + cell * 2) * ratio, cell * 9 * ratio);
     const ctx = canvas.getContext('2d');
     ctx.scale(ratio, ratio);
     ctx.lineCap = 'round';
-    ctx.lineWidth = cell * 0.62;
-    ctx.strokeStyle = color;
-    ctx.beginPath();
+    const under = new Path2D();
+    const over = new Path2D();
+    const glint = new Path2D();
+    const a = cell * 0.17;
+    const b = cell * 0.83;
     [...text].forEach((character, index) => {
       const rows = GLYPHS[character] || GLYPHS['?'];
       rows.forEach((bits, row) => {
@@ -75,16 +81,29 @@
           if (!(bits & (16 >> column))) continue;
           const x = cell + (index * 6 + column) * cell;
           const y = cell + row * cell;
-          const a = cell * 0.17;
-          const b = cell * 0.83;
-          ctx.moveTo(x + a, y + a);
-          ctx.lineTo(x + b, y + b);
-          ctx.moveTo(x + b, y + a);
-          ctx.lineTo(x + a, y + b);
+          under.moveTo(x + b, y + a);
+          under.lineTo(x + a, y + b);
+          over.moveTo(x + a, y + a);
+          over.lineTo(x + b, y + b);
+          glint.moveTo(x + cell * 0.36, y + cell * 0.22);
+          glint.lineTo(x + cell * 0.7, y + cell * 0.56);
         }
       });
     });
-    ctx.stroke();
+    ctx.lineWidth = cell * 0.62;
+    ctx.strokeStyle = color;
+    ctx.stroke(under);
+    if (!plain) {
+      ctx.strokeStyle = 'rgba(0,0,0,0.24)';
+      ctx.stroke(under);
+    }
+    ctx.strokeStyle = color;
+    ctx.stroke(over);
+    if (!plain) {
+      ctx.lineWidth = cell * 0.2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+      ctx.stroke(glint);
+    }
     if (cache.size > 400) cache.clear();
     cache.set(key, canvas);
     return canvas;
@@ -97,12 +116,12 @@
     const width = widthOf(upper, cell);
     const left = align === 'center' ? x - width / 2 : align === 'right' ? x - width : x;
     const ratio = Math.min(3, Math.max(1, ctx.getTransform().a));
-    const draw = (paint, dx, dy) => {
-      const canvas = render(upper, cell, paint, ratio);
+    const draw = (paint, dx, dy, plain) => {
+      const canvas = render(upper, cell, paint, ratio, plain);
       ctx.drawImage(canvas, left - cell + dx, y - cell + dy, canvas.width / ratio, canvas.height / ratio);
     };
-    if (shadow) draw(shadow, cell * 0.4, cell * 0.5);
-    draw(color, 0, 0);
+    if (shadow) draw(shadow, cell * 0.4, cell * 0.5, true);
+    draw(color, 0, 0, false);
     return width;
   }
 

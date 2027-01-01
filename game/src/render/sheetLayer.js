@@ -7,6 +7,8 @@
   const { PALETTE, fibres, circle, patch, button, roundedRect } = YS.felt;
 
   const ICE_END = 2.72;
+  /** How thick the boards round the ice are, in pixels. */
+  const RAIL = 17;
 
   function paintIce(ctx, map, venue, random) {
     const left = map.px(map.from);
@@ -171,7 +173,7 @@
     const end = map.px(ICE_END);
     const top = map.py(-SHEET.halfWidth);
     const bottom = map.py(SHEET.halfWidth);
-    const thick = 17;
+    const thick = RAIL;
     const rail = (x, y, width, height) => {
       patch(ctx, (c) => roundedRect(c, x, y, width, height, 7), venue.rail, { shadow: 7 });
       ctx.fillStyle = 'rgba(255,220,180,0.22)';
@@ -180,19 +182,24 @@
     rail(left, top - thick, end - left + thick, thick);
     rail(left, bottom, end - left + thick, thick);
     rail(end, top - thick, thick, bottom - top + thick * 2);
-    ctx.save();
-    ctx.strokeStyle = 'rgba(246,240,226,0.85)';
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = 'round';
+    // Each lashing is a cross of wool: its shadow, the thread, a glint on top.
+    const lashing = new Path2D();
     for (let x = left + 20; x < end - 10; x += 46) {
       for (const y of [top - thick, bottom]) {
-        ctx.beginPath();
-        ctx.moveTo(x, y + 2);
-        ctx.lineTo(x + 9, y + thick - 2);
-        ctx.moveTo(x + 9, y + 2);
-        ctx.lineTo(x, y + thick - 2);
-        ctx.stroke();
+        lashing.moveTo(x, y + 2);
+        lashing.lineTo(x + 9, y + thick - 2);
+        lashing.moveTo(x + 9, y + 2);
+        lashing.lineTo(x, y + thick - 2);
       }
+    }
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const [dx, dy, width, color] of [[1, 1.6, 4.2, 'rgba(40,20,8,0.45)'], [0, 0, 3.4, '#efe6d2'], [-0.5, -0.6, 1.1, 'rgba(255,255,255,0.7)']]) {
+      ctx.translate(dx, dy);
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
+      ctx.stroke(lashing);
+      ctx.translate(-dx, -dy);
     }
     ctx.restore();
     for (const y of [top - thick / 2, bottom + thick / 2]) {
@@ -218,5 +225,5 @@
     paintRails(ctx, map, venue);
   }
 
-  YS.sheetLayer = Object.freeze({ paintSheet, ICE_END });
+  YS.sheetLayer = Object.freeze({ paintSheet, ICE_END, RAIL });
 })((globalThis.YS = globalThis.YS || {}));
