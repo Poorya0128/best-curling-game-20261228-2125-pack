@@ -74,7 +74,10 @@
     const gaugeX = view.width / 2 - 184;
     const computer = isComputerTurn(app);
     if (app.phase === 'pan' || app.phase === 'slide' || app.phase === 'settle') {
-      YS.controlsPanel.drawEffort(ctx, gaugeX, bottom + 10, app.effort, !computer);
+      const stone = app.delivery && YS.turns.deliveredStone(app);
+      // Release speeds run to about 4 m/s.
+      const pace = stone ? Math.min(1, YS.stones.speedOf(stone) / 3.5) : 0;
+      YS.controlsPanel.drawEffort(ctx, gaugeX, bottom + 10, app.effort, !computer, pace, app.delivery ? app.delivery.team : 0);
     } else {
       const shut = computer || YS.tutorial.isWeightLocked(app);
       const idle = { setGauge: () => {}, flipHandle: () => {} };

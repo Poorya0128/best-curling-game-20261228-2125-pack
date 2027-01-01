@@ -15,8 +15,8 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(-0.6);
-    patch(ctx, (c) => roundedRect(c, -3, -3, 6, 21, 3), PALETTE.walnutLight, { shadow: 2, texture: false });
-    patch(ctx, (c) => roundedRect(c, -11, -11, 22, 12, 4), '#f6f0e2', { shadow: 2, stitch: PALETTE.walnut, stitchWidth: 1 });
+    patch(ctx, (c) => roundedRect(c, -4, -3, 8, 24, 3), PALETTE.walnutLight, { shadow: 2, texture: false });
+    patch(ctx, (c) => roundedRect(c, -14, -13, 28, 15, 5), '#f6f0e2', { shadow: 2, stitch: PALETTE.walnut, stitchWidth: 1 });
     ctx.restore();
   }
 
@@ -62,8 +62,8 @@
         ctx.stroke();
       }
       if (match.hammer === team) {
-        drawHammer(ctx, x + NAME_WIDTH - 22, rowY + 16);
-        caption(ctx, 'HAMMER', x + NAME_WIDTH - 38, rowY + 29, { size: 10, align: 'right', color: '#ffe08a' });
+        drawHammer(ctx, x + NAME_WIDTH - 22, rowY + 14);
+        YS.stitchFont.write(ctx, 'HAMMER', x + NAME_WIDTH - 38, rowY + 23, 1.9, '#fff3c4', { align: 'right' });
       }
       for (let i = 0; i < shown; i++) {
         const points = match.lines[team][first + i];

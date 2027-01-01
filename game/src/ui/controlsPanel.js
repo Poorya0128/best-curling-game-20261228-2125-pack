@@ -67,14 +67,23 @@
     region(ui, x, y, 112, 72, actions.flipHandle);
   }
 
-  /** While a stone slides: how hard it is being swept. */
-  function drawEffort(ctx, x, y, effort, human) {
+  /**
+   * While a stone slides: how hard it is being swept, or, with the brooms up,
+   * how much pace the stone still has.
+   */
+  function drawEffort(ctx, x, y, effort, human, pace, team) {
+    const sweeping = effort > 0.05;
     panel(ctx, x - 14, y - 10, GAUGE_WIDTH + 28, 72);
-    YS.stitchFont.write(ctx, effort > 0.7 ? 'HURRY HARD!' : effort > 0.05 ? 'SWEEP!' : 'WHOA', x, y - 2, 2.4, effort > 0.05 ? '#ffe08a' : PALETTE.snow);
-    caption(ctx, human ? 'scrub the mouse or hold Space' : 'their sweepers', x + GAUGE_WIDTH, y + 5, { size: 12, align: 'right', color: '#a9c9c6' });
+    const call = effort > 0.7 ? 'HURRY HARD!' : sweeping ? 'SWEEP!' : 'WHOA!';
+    YS.stitchFont.write(ctx, call, x, y - 2, 2.4, sweeping ? '#ffe08a' : PALETTE.snow);
+    const hint = sweeping ? (human ? 'scrub the mouse or hold Space' : 'their sweepers') : 'stone pace';
+    caption(ctx, hint, x + GAUGE_WIDTH, y + 5, { size: 12, align: 'right', color: '#a9c9c6' });
+    const level = sweeping ? effort : pace;
+    const step = GAUGE_WIDTH / 24;
     for (let i = 0; i < 24; i++) {
-      const on = i / 24 < effort;
-      patch(ctx, (c) => roundedRect(c, x + i * (GAUGE_WIDTH / 24) + 2, y + 20 - (on ? 3 : 0), GAUGE_WIDTH / 24 - 4, on ? 31 : 25, 4), on ? `hsl(${204 - i * 3}, 74%, ${74 - i}%)` : '#1f4448', {
+      const on = i / 24 < level;
+      const color = !on ? '#1f4448' : sweeping ? `hsl(${204 - i * 3}, 74%, ${74 - i}%)` : TEAMS[team].color;
+      patch(ctx, (c) => roundedRect(c, x + i * step + 2, y + 20 - (on && sweeping ? 3 : 0), step - 4, on && sweeping ? 31 : 25, 4), color, {
         shadow: on ? 2 : 0,
         texture: false,
       });
