@@ -6,10 +6,10 @@
 'use strict';
 
 const SHOTS = [
-  ['1-bowstring.jpg', 'twang'],
-  ['2-sweep.jpg', 'sweep'],
-  ['3-score.jpg', 'score'],
-  ['4-house.jpg', 'house'],
+  ['1-twang.jpg', 'twang'],
+  ['2-night-sweep.jpg', 'night'],
+  ['3-four-points.jpg', 'four'],
+  ['4-last-stone.jpg', 'final'],
 ];
 
 module.exports = async function capture(page, repository, quality = 80) {

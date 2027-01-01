@@ -1,7 +1,7 @@
 // Held moments used for the screenshots. Inject this into the open game and call
 // YS.scenes.stage(YS.app, name). Each moment is reached by playing real throws
-// through the real rules: two computer ends for the scoreboard, then a scripted
-// third end, so every pictured position is one a player can reach.
+// through the real rules (replayed computer matches, plus a scripted third end
+// for the bowstring), so every pictured position is one a player can reach.
 (function (YS) {
   'use strict';
 
@@ -53,7 +53,6 @@
 
   /** Two quick computer ends, then the first `count` throws of the third. */
   function buildEnd(app, count) {
-    app.options.skip = 'purl';
     YS.showcase.replayMatch(app, 1, 32, { skip: 'bobbin' });
     rules.completeEnd(app.match);
     rules.startNextEnd(app.match);
@@ -79,18 +78,9 @@
   }
 
   const SCENES = {
-    sweep(app) {
-      // A computer match, second end: Cherry sweeps a draw up toward the guards.
-      YS.showcase.replayMatch(app, 9, 26, { skip: 'bobbin' });
-      holdThrow(app, draw(0.4, -0.3, 1, -16), (stone) => stone.x > -4.5);
-    },
-    house(app) {
-      // Late in a second end, with both webs crowding the rings.
-      YS.showcase.replayMatch(app, 5, 29, { skip: 'bobbin' });
-      app.aim = { x: 1.3, y: 1.35, handle: -1, gauge: 0.56 };
-      YS.state.setPhase(app, 'aim');
-    },
+    // A draw drawn back like a bowstring, at the Bobbin Fair.
     twang(app) {
+      app.options.skip = 'bobbin';
       buildEnd(app, 10);
       let deepest = 0;
       const shot = { aimX: 0, aimY: -0.58, speed: weights.speedForStop(weights.stopForGauge(0.64)), handle: 1, sweepFrom: -12 };
@@ -102,17 +92,46 @@
         deepest = Math.max(deepest, depth);
         return turned;
       });
-      const twang = app.events.find((event) => event.type === 'twang');
-      YS.dramaCamera.lean(app.drama, twang.x, twang.y);
+      // Let the burst and the fibres open out, then lean in as play would.
+      for (let i = 0; i < 8; i++) {
+        YS.particles.updateParticles(app.particles, 0.016);
+        YS.impact.updateImpact(app.impact, 0.016);
+      }
+      app.impact.shake = 0;
       app.drama.zoom = YS.dramaCamera.ZOOM;
     },
-    score(app) {
-      buildEnd(app, 10);
-      app.random = YS.random.createRandom(20);
-      for (let i = 10; i < 16; i++) YS.showcase.playOne(app, YS.skips.skipById('bobbin'), app.random);
+    // Sweeping under the moon at Dame Purl's rink.
+    night(app) {
+      app.options.skip = 'purl';
+      YS.showcase.replayMatch(app, 10, 21, { skip: 'bobbin', stones: 6 });
+      holdThrow(app, draw(-1.2, 0.9, -1, -18), (stone) => stone.x > -4.6);
+    },
+    // Four counters measured at Tuft's meadow.
+    four(app) {
+      app.options.skip = 'tuft';
+      YS.showcase.replayMatch(app, 2, 27, { skip: 'bobbin', stones: 8 });
+      const random = YS.random.createRandom(4);
+      const skip = YS.skips.skipById('bobbin');
+      while (app.match.throwIndex < rules.throwsPerEnd(app.match) - 1) YS.showcase.playOne(app, skip, random);
+      // Cherry's last stone, swept all the way in.
+      settle(app, draw(-1, 0.2, 1, -29));
       app.reveal = { result: YS.scoring.scoreEnd(app.match.world.stones), age: 30, applied: true };
       rules.completeEnd(app.match);
       YS.state.setPhase(app, 'reveal');
+    },
+    // Last stone of the last end: one down, Marigold lying shot.
+    final(app) {
+      app.options.skip = 'bobbin';
+      YS.showcase.replayMatch(app, 9, 46, { skip: 'bobbin', stones: 6 });
+      // Marigold's swept takeout leaves them lying shot.
+      const takeout = YS.solver.solveHit(-0.5055, -0.1788, 1, weights.speedForStop(weights.stopForGauge(0.8)));
+      settle(app, Object.assign(takeout, { sweepFrom: -20 }));
+      const shot = YS.solver.solveDraw(-0.15, 0.05, 1);
+      app.aim = { x: shot.aimX, y: shot.aimY, handle: 1, gauge: weights.gaugeForStop(weights.stopForSpeed(shot.speed)) };
+      YS.state.setPhase(app, 'aim');
+      // The call the game makes as the last stone comes up, fully popped in.
+      YS.banners.announce(app.banners, 'LAST STONE - CHERRY DOWN 1', YS.config.TEAMS[0].dark, 2.6);
+      app.banners.big.age = 0.5;
     },
   };
 
@@ -128,11 +147,13 @@
     app.random = YS.random.createRandom(8);
     app.particles = YS.particles.createParticles();
     app.drama = YS.dramaCamera.createDrama();
+    app.impact = YS.impact.createImpact();
+    app.cutting = null;
+    app.ladderRung = null;
     app.banners = YS.banners.createBanners();
     app.twangs.clear();
     YS.wearLayer.clearWear(app.wear);
     SCENES[name](app);
-    app.banners.big = null;
     app.view.camX = YS.camera.HOUSE_X;
     app.time = 12;
   }

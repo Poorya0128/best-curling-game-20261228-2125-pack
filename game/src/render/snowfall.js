@@ -19,13 +19,13 @@
     }));
   }
 
-  function drawSnow(ctx, view, time, color) {
+  function drawSnow(ctx, view, time, color, strength) {
     if (!flakes) scatter();
     ctx.save();
     for (const flake of flakes) {
       const x = flake.x * view.width + Math.sin(time * 0.6 + flake.phase) * flake.sway;
       const y = ((flake.y + time * flake.fall) % 1) * view.height;
-      ctx.globalAlpha = 0.35 + flake.size * 0.2;
+      ctx.globalAlpha = (0.35 + flake.size * 0.2) * strength;
       ctx.fillStyle = color;
       ctx.beginPath();
       ctx.arc(x, y, flake.size, 0, Math.PI * 2);

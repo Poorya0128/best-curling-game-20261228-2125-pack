@@ -53,10 +53,10 @@
     const points = [];
     for (let i = 0; i < 28; i++) {
       const angle = (i / 28) * Math.PI * 2;
-      const spike = i % 2 ? 0.78 : 1.16;
+      const spike = i % 2 ? 0.92 : 1.18;
       points.push([x + Math.cos(angle) * width * spike, y + Math.sin(angle) * height * spike]);
     }
-    patch(ctx, (c) => polygon(c, points), color, { shadow: 6, stitch: 'rgba(255,255,255,0.85)' });
+    patch(ctx, (c) => polygon(c, points), color, { shadow: 6, stitch: 'rgba(255,255,255,0.45)', stitchWidth: 1 });
   }
 
   /** Shouts sit on the ice, so they are drawn with the playfield. */
@@ -69,7 +69,7 @@
       if (item.loud) {
         const pop = 0.65 + Math.min(1, item.age * 9) * 0.35;
         const cell = 6.6 * pop;
-        starburst(ctx, x, y + cell * 3.5, widthOf(item.text, cell) * 0.62, cell * 7.4, item.loud);
+        starburst(ctx, x, y + cell * 3.5, widthOf(item.text, cell) * 0.72, cell * 7.4, item.loud);
         write(ctx, item.text, x, y, cell, item.color, { align: 'center', shadow: '#1b2233' });
       } else {
         write(ctx, item.text, x, y, 4.2, item.color, { align: 'center', shadow: '#1b2233' });
@@ -84,7 +84,7 @@
     if (!big) return;
     const pop = Math.min(1, big.age * 7);
     ctx.save();
-    ctx.translate(view.width / 2, view.midY - 190);
+    ctx.translate(view.width / 2, view.midY - 232);
     ctx.scale(0.6 + pop * 0.4, 0.6 + pop * 0.4);
     ctx.globalAlpha = Math.min(1, (big.life - big.age) * 3);
     drawRibbon(ctx, big.text, 0, 0, 5, big.color);

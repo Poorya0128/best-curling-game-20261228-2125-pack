@@ -20,8 +20,8 @@
     }
     stitches(ctx, [[x - 8, y + 13], [x, y + 16], [x + 8, y + 13]], '#a2453f', 2.5, []);
     if (style === 'gala') {
-      patch(ctx, (c) => roundedRect(c, x - 19, y - 58, 38, 38, 4), '#15102b', { shadow: 4, stitch: '#d9a441' });
-      patch(ctx, (c) => roundedRect(c, x - 32, y - 24, 64, 9, 4), '#15102b', { shadow: 3 });
+      patch(ctx, (c) => roundedRect(c, x - 19, y - 58, 38, 38, 4), '#5a3f8f', { shadow: 4, stitch: '#d9a441' });
+      patch(ctx, (c) => roundedRect(c, x - 32, y - 24, 64, 9, 4), '#5a3f8f', { shadow: 3, stitch: '#d9a441', stitchWidth: 1 });
       ctx.fillStyle = '#d9a441';
       ctx.fillRect(x - 19, y - 32, 38, 6);
     } else {

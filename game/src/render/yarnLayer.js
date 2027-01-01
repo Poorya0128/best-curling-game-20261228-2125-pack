@@ -217,5 +217,5 @@
     ctx.restore();
   }
 
-  YS.yarnLayer = Object.freeze({ drawYarns, drawLint });
+  YS.yarnLayer = Object.freeze({ drawYarns, drawLint, drawStrand, resample });
 })((globalThis.YS = globalThis.YS || {}));

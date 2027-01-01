@@ -26,20 +26,17 @@
       ctx.fill();
     },
     kids(ctx, cx, hat) {
+      // Earflaps with tassels, and one very large pom-pom.
       for (const side of [-1, 1]) {
-        patch(ctx, (c) => roundedRect(c, cx + side * 11 - 4, 17, 8, 13, 4), hat, { shadow: 2 });
-        circle(ctx, cx + side * 11, 32, 3);
-        ctx.fillStyle = PALETTE.snow;
-        ctx.fill();
-        circle(ctx, cx + side * 7, 9, 4);
-        ctx.fillStyle = hat;
-        ctx.fill();
+        patch(ctx, (c) => roundedRect(c, cx + side * 11 - 4, 17, 8, 14, 4), hat, { shadow: 2 });
+        stitches(ctx, [[cx + side * 11, 30], [cx + side * 13, 38]], hat, 2, []);
       }
       patch(ctx, (c) => {
         c.beginPath();
-        c.arc(cx, 20, 11.5, Math.PI, 0);
+        c.arc(cx, 20, 12, Math.PI, 0);
         c.closePath();
       }, hat, { shadow: 2, stitch: 'rgba(255,255,255,0.8)', stitchWidth: 1 });
+      patch(ctx, (c) => circle(c, cx, 7, 6.5), PALETTE.snow, { shadow: 2 });
     },
     gala(ctx, cx, hat) {
       patch(ctx, (c) => roundedRect(c, cx - 8, -1, 16, 16, 2), hat, { shadow: 3, stitch: 'rgba(205,190,255,0.6)', stitchWidth: 1 });

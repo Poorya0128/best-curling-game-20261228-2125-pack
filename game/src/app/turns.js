@@ -33,6 +33,17 @@
       app.playerAim = null;
       setPhase(app, 'aim');
     }
+    announceLastStone(app);
+  }
+
+  /** The very last throw of regulation, or of an extra end, gets its own call. */
+  function announceLastStone(app) {
+    const { match } = app;
+    if (match.end < match.ends || match.throwIndex !== rules.throwsPerEnd(match) - 1) return;
+    const team = rules.teamToThrow(match);
+    const behind = match.totals[1 - team] - match.totals[team];
+    const standing = behind > 0 ? `${TEAMS[team].name} DOWN ${behind}` : behind < 0 ? `${TEAMS[team].name} UP ${-behind}` : 'ALL SQUARE';
+    YS.banners.announce(app.banners, `LAST STONE - ${standing}`, TEAMS[team].dark, 2.6);
   }
 
   function startEnd(app) {

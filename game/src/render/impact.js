@@ -40,18 +40,18 @@
     ctx.lineCap = 'round';
     for (let i = 0; i < 16; i++) {
       const angle = (i / 16) * Math.PI * 2 + 0.2;
-      const outer = reach * (i % 2 ? 1.25 : 0.95);
+      const outer = reach * (i % 2 ? 1.75 : 1.45);
       for (const [width, paint] of [[7, '#1b2233'], [3.5, i % 2 ? '#ffffff' : light]]) {
         ctx.strokeStyle = paint;
         ctx.lineWidth = width * (1 - age * 0.5);
         ctx.beginPath();
-        ctx.moveTo(x + Math.cos(angle) * reach * 0.6, y + Math.sin(angle) * reach * 0.6);
+        ctx.moveTo(x + Math.cos(angle) * reach * 1.15, y + Math.sin(angle) * reach * 1.15);
         ctx.lineTo(x + Math.cos(angle) * outer, y + Math.sin(angle) * outer);
         ctx.stroke();
       }
     }
     ctx.setLineDash([11, 9]);
-    for (const [radius, width] of [[reach * 1.45, 4], [reach * 1.9, 2.5]]) {
+    for (const [radius, width] of [[reach * 2.05, 3.5], [reach * 2.55, 2]]) {
       ctx.strokeStyle = color;
       ctx.lineWidth = width;
       ctx.beginPath();

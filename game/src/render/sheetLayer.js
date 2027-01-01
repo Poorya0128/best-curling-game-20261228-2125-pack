@@ -84,7 +84,7 @@
     }
   }
 
-  function paintPebble(ctx, map, random) {
+  function paintPebble(ctx, map, venue, random) {
     const left = map.px(map.from);
     const width = map.px(ICE_END) - left;
     const top = map.py(-SHEET.halfWidth);
@@ -96,6 +96,7 @@
       ['rgba(62,112,150,0.20)', 1.1, 0.45],
     ]) {
       ctx.fillStyle = color;
+      ctx.globalAlpha = venue.pebble;
       ctx.beginPath();
       for (let i = 0; i < count * share; i++) {
         const x = left + random.next() * width;
@@ -105,6 +106,7 @@
       }
       ctx.fill();
     }
+    ctx.globalAlpha = 1;
   }
 
   /** Window light slanting across the ice and soft colour off the crowd at the edges. */
@@ -194,7 +196,7 @@
     paintHouse(ctx, map, venue);
     paintLines(ctx, map, venue);
     paintReflections(ctx, map, random);
-    paintPebble(ctx, map, random);
+    paintPebble(ctx, map, venue, random);
     paintRails(ctx, map, venue);
   }
 

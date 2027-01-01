@@ -47,7 +47,7 @@
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineWidth = 2.6;
-    ctx.globalAlpha = 0.42;
+    ctx.globalAlpha = crest === 'crown' ? 0.62 : 0.42;
     for (let row = -REACH - 1; row <= REACH + 1; row++) {
       for (let column = -REACH - 1; column <= REACH + 1; column++) {
         const color = stitchAt(column, row);
