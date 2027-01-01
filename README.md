@@ -8,7 +8,8 @@
 mates that come to rest close together are tied by yarn. Draw weight bounces off a strand like
 off a bowstring, heavy weight snaps it, and a tied stone swings on its tether instead of flying.
 Each side also has one pair of scissors per match. Climb a three-rung tournament ladder, each
-rival on their own ice, or play two players on one machine. All art and sound is made in code.
+rival on their own ice, or play two players on one machine at the sewing table. All art and
+sound is made in code.
 
 ![A Cherry stone draws a Marigold strand back like a bowstring](screenshots/1-twang.jpg)
 
@@ -25,6 +26,13 @@ node --test tests/*.test.js
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
+`main.ts` copies `game/` and `screenshots/` into the output folder and compacts the copied
+scripts with `tools/compact.ts`: comments and spare whitespace go, and names local to a function
+get short ones, while top-level names, property names and object keys stay. The repository keeps
+the readable scripts, and both copies play the same. Every compact file fits whole in the
+dossier's 160 KiB of source text. Set `YARNSPIEL_GAME=out/game` to run the tests against the
+compact copy.
+
 ## How to play
 
 | Do | With |
@@ -39,7 +47,12 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 Matches have 2, 4, 6 or 8 ends with 6 or 8 stones a side, alternating throws, hammer passing and
 blank ends, the five-throw free guard zone, hog line and out-of-play removal, measured scoring
-and an extra end on a tie. "Learn the yarn" on the title screen teaches the twist in four throws.
+and an extra end on a tie. "Learn the yarn" on the title screen teaches the twist in five throws:
+draw, sweep, bounce off yarn, snap it, and snip it with the scissors.
+
+After a swept throw a dashed "no brooms" line shows where the stone would have stopped unswept,
+and the metres the brooms gained are called out. The computer skip calls its shot (draw, guard,
+tie on, freeze, raise, takeout or peel) and marks its target before it throws.
 
 ### The ladder
 
@@ -49,7 +62,9 @@ and an extra end on a tie. "Learn the yarn" on the title screen teaches the twis
 | Semi-final | Bobbin, the club regular | The Bobbin Fair, winter dusk |
 | Grand final | Dame Purl, the champion | Purl's Moonlit Rink, a midnight gala |
 
-A win opens the next rung; progress is kept in the browser's local storage.
+A win opens the next rung; progress is kept in the browser's local storage. Two players play at
+The Sewing Table, a rink laid on a walnut table under one lamp, among spools, thimbles and a
+tape measure.
 
 ### The yarn
 
@@ -67,10 +82,11 @@ A win opens the next rung; progress is kept in the browser's local storage.
 | `game/src/yarn/` | the twist: bowstring and tether physics, who gets tied, the scissors |
 | `game/src/physics/`, `rules/` | sliding, curl, sweeping, collisions; scoring, free guards, match flow |
 | `game/src/ai/` | the computer skips, which try shots with the real physics |
-| `game/src/render/`, `ui/` | three venues, ice, stones, yarn, curlers; scoreboard, controls, ladder board |
+| `game/src/render/`, `ui/` | four venues, ice, stones, yarn, curlers; scoreboard, controls, ladder board |
 | `game/src/audio/`, `input/`, `app/` | synthesised sound, mouse and keys, turn flow and lessons |
-| `tests/` | headless physics, yarn, scissors, rules, ladder and skip tests |
-| `tools/` | stages and captures the screenshots with the game's own code |
+| `tests/` | headless physics, yarn, scissors, rules, ladder and skip tests; checks on the compact copy |
+| `tools/` | stages and captures the screenshots with the game's own code; the compactor |
+| `main.ts` | hands the game in: copies, compacts, writes the dossier |
 
 ## License
 

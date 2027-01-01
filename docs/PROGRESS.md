@@ -34,6 +34,23 @@ stones, lit house and dimmed ends per venue, screen vignette, a fourth venue (Th
 two players) so each screenshot is a different place, a "no brooms" ghost line with the distance
 gained, called shots for the computer, and a fifth lesson for the scissors.
 
-Compression plan: main.ts writes a compact copy of game/ (comments and unneeded whitespace
-removed, lines kept) into the output; the repository keeps readable sources. Check that the
-dossier text holds every file whole and is at most 163,840 bytes, and that renders are identical.
+Done: all of the above, plus a lighter lamp shade on the far ice at the sewing table, a ghost
+that fades two seconds after the stone rests (it no longer sits under the next call), and a
+FULL TIME card after the last end. Played with mouse and keyboard: a full two-player match at the
+sewing table (2-3), a full computer match (4-2 against Tuft), an end against Dame Purl with the
+SNIP button, lesson 5 (miss without cutting, pass after the snip). 60 fps during a slide.
+
+Compression: `main.ts` hands in a compact copy of game/ made by `tools/compact.ts`. It removes
+comments and spare whitespace (each declaration keeps its own line), drops trailing commas,
+turns every footer after the first script into `})(YS);`, and gives names local to a function
+short ones; top-level names, properties and keys stay. Each output is tokenized again and parsed
+before use; anything the compactor does not expect keeps the readable file.
+
+- Dossier text from the readable scripts: 258,697 bytes in full, so it is cut at 163,840 with
+  24 files (93,503 bytes of source) left out.
+- From the compact copy: 153,966 bytes, no cut, all 66 scripts whole.
+- Checks: `tests/compact.test.js` (no fallback, no cut, same bytes twice, same YS namespace, the
+  same seeded computer ends); the whole suite passes on the compact copy; nine held frames render
+  byte-identical PNGs from both copies; a one-off syntax-tree comparison (espree and eslint-scope,
+  not kept in the repository) finds each compact script equal to its source up to a consistent
+  renaming of 3,369 local variables.

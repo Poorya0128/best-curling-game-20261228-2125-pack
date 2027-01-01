@@ -3,10 +3,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { loadGame } = require('./load.js');
+const { gameRoot, loadGame } = require('./load.js');
 
 const YS = loadGame();
-require(path.join(__dirname, '..', 'game', 'src', 'app', 'ladder.js'));
+require(path.join(gameRoot(), 'src', 'app', 'ladder.js'));
 const { ladder, skips } = YS;
 
 test('the ladder climbs from the beginner to the champion', () => {
