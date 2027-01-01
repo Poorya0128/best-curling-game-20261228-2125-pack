@@ -23,6 +23,7 @@ strategic depth of the twist, and how well it can be executed here.
   heavy weight stretches it until it snaps.
 - A tied stone that is struck swings on its tether; a hard enough hit breaks the tie.
 - A snapped pair cannot be tied again until the next end.
+- Each team owns one pair of scissors for the match and may cut any one strand before a throw.
 - Scoring, hammer, hog line and free guard zone are ordinary curling.
 
 ## Palette
@@ -55,6 +56,14 @@ Small captions use the system's rounded sans.
 - Stones: speckled granite, felt cap in the team colour, handle that turns with the rotation.
 - Yarn: two-ply twist with its own shadow; frays when over-stretched.
 - Light: low warm sun from the upper left; shadows fall down and to the right.
+
+## Venues
+
+| Venue | Rival | Light | Cloth | Crowd | Crest |
+|---|---|---|---|---|---|
+| Mitten Meadow | Tuft | warm morning sun | mint and butter quilt, birches, snowmen, red barn | children in earflaps and big pom-poms | daisy |
+| The Bobbin Fair | Bobbin | winter dusk | spruce quilt, cottages, stalls, bunting | bobble hats | eight-point star |
+| Purl's Moonlit Rink | Dame Purl | moonlight and braziers | indigo quilt, button moon, sewn stars, manor | top hats, fur collars, pennants | crown |
 
 ## Signature
 

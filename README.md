@@ -7,10 +7,10 @@
 **Yarnspiel** is curling at a hand-stitched winter fair, where your stones hold hands: team
 mates that come to rest close together are tied by yarn. Draw weight bounces off a strand like
 off a bowstring, heavy weight snaps it, and a tied stone swings on its tether instead of flying.
-Full matches against three computer skips or two players on one machine, all art and sound
-made in code.
+Each side also has one pair of scissors per match. Climb a three-rung tournament ladder, each
+rival on their own ice, or play two players on one machine. All art and sound is made in code.
 
-![A Cherry stone draws a Marigold strand back like a bowstring](screenshots/1-bowstring.jpg)
+![A Cherry stone draws a Marigold strand back like a bowstring](screenshots/1-twang.jpg)
 
 ## Run it
 
@@ -34,11 +34,22 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 | Choose the handle | `Q` / `E` or right click |
 | Throw | click the ice, or `Enter` |
 | Sweep | hold the button and scrub, or hold `Space` |
+| Scissors, once a match | `C` or the SNIP button, then click a strand (right click cancels) |
 | Fast-forward / mute / help / menu | `F` / `M` / `H` / `Esc` |
 
 Matches have 2, 4, 6 or 8 ends with 6 or 8 stones a side, alternating throws, hammer passing and
 blank ends, the five-throw free guard zone, hog line and out-of-play removal, measured scoring
 and an extra end on a tie. "Learn the yarn" on the title screen teaches the twist in four throws.
+
+### The ladder
+
+| Rung | Rival | Venue |
+|---|---|---|
+| Opening round | Tuft, a keen beginner | Mitten Meadow, a sunny morning |
+| Semi-final | Bobbin, the club regular | The Bobbin Fair, winter dusk |
+| Grand final | Dame Purl, the champion | Purl's Moonlit Rink, a midnight gala |
+
+A win opens the next rung; progress is kept in the browser's local storage.
 
 ### The yarn
 
@@ -46,18 +57,19 @@ and an extra end on a tie. "Learn the yarn" on the title screen teaches the twis
   never through another stone or across a strand).
 - A stone running into yarn bends it. Gentle weight springs back; heavy weight snaps it.
 - A struck tied stone swings on its tether; a hard enough hit breaks the tie.
-- A snapped pair stays apart for the rest of the end. Scoring is ordinary curling.
+- A snapped or snipped pair stays apart for the rest of the end. Scoring is ordinary curling.
+- Before any throw, a team that still has its scissors may cut one strand.
 
 ## Layout
 
 | Path | What lives there |
 |---|---|
-| `game/src/yarn/` | the twist: bowstring and tether physics, who gets tied |
+| `game/src/yarn/` | the twist: bowstring and tether physics, who gets tied, the scissors |
 | `game/src/physics/`, `rules/` | sliding, curl, sweeping, collisions; scoring, free guards, match flow |
 | `game/src/ai/` | the computer skips, which try shots with the real physics |
-| `game/src/render/`, `ui/` | felt fair, ice, stones, yarn, curlers; scoreboard and controls |
+| `game/src/render/`, `ui/` | three venues, ice, stones, yarn, curlers; scoreboard, controls, ladder board |
 | `game/src/audio/`, `input/`, `app/` | synthesised sound, mouse and keys, turn flow and lessons |
-| `tests/` | headless physics, yarn, rules and skip tests |
+| `tests/` | headless physics, yarn, scissors, rules, ladder and skip tests |
 | `tools/` | stages and captures the screenshots with the game's own code |
 
 ## License

@@ -1,10 +1,9 @@
-// The light of each venue, laid over the fair and the ice: morning sun at the
-// meadow; at the moonlit rink, live flames, their pools on the ice and a moon path.
+// The light of each venue: morning sun at the meadow; at the moonlit rink,
+// pools of firelight and a moon path on the ice, with live flames above them.
 (function (YS) {
   'use strict';
 
   const { SHEET } = YS.config;
-  const { screenX, screenY } = YS.camera;
 
   function glow(ctx, x, y, radius, color) {
     const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
@@ -27,21 +26,20 @@
     }
   }
 
-  /** Light on the ground and ice; drawn before the stones so they stay crisp. */
-  function drawUnderlight(ctx, view, venue, time) {
+  /**
+   * Firelight and moonlight never move, so they are painted into the backdrop
+   * once, under the stones, instead of being blended every frame.
+   */
+  function paintPools(ctx, map, venue) {
     if (venue.id !== 'moonlit') return;
     const { BRAZIERS, brazierY } = YS.nightScenery;
-    const map = { px: (x) => screenX(view, x), py: (y) => screenY(view, y) };
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    for (const [index, spot] of BRAZIERS.entries()) {
-      const x = map.px(spot.x);
-      if (x < -220 || x > view.width + 220) continue;
-      const flicker = 1 + Math.sin(time * 7 + index) * 0.06;
-      glow(ctx, x, brazierY(map, spot.row) - 30 - spot.row * 56, 150 * flicker, '255,128,40,0.30');
+    for (const spot of BRAZIERS) {
+      glow(ctx, map.px(spot.x), brazierY(map, spot.row) - 30 - spot.row * 56, 150, '255,128,40,0.30');
     }
     // The moon's path across the ice.
-    glow(ctx, screenX(view, -1.2), screenY(view, -SHEET.halfWidth * 0.55), 330, '150,180,255,0.16');
+    glow(ctx, map.px(-1.2), map.py(-SHEET.halfWidth * 0.55), 330, '150,180,255,0.16');
     ctx.restore();
   }
 
@@ -56,12 +54,12 @@
     }
     if (venue.id !== 'moonlit') return;
     const { BRAZIERS, brazierY } = YS.nightScenery;
-    const map = { py: (y) => screenY(view, y) };
+    const map = { py: (y) => YS.camera.screenY(view, y) };
     for (const [index, spot] of BRAZIERS.entries()) {
-      const x = screenX(view, spot.x);
+      const x = YS.camera.screenX(view, spot.x);
       if (x > -40 && x < view.width + 40) flame(ctx, x, brazierY(map, spot.row) - 20, time, index * 1.7);
     }
   }
 
-  YS.lighting = Object.freeze({ drawUnderlight, drawOverlight });
+  YS.lighting = Object.freeze({ paintPools, drawOverlight });
 })((globalThis.YS = globalThis.YS || {}));

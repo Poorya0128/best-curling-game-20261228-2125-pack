@@ -132,7 +132,7 @@
       });
     }
     const { ties, twangs, snaps, cuts } = match.stats;
-    [['YARNS TIED', ties], ['BOUNCES', twangs], ['SNAPS', snaps], ['SNIPS', cuts]].forEach(([label, value], index) => {
+    [['TIED', ties], ['BOUNCES', twangs], ['SNAPS', snaps], ['SNIPS', cuts]].forEach(([label, value], index) => {
       const cx = view.width / 2 + (index - 1.5) * 152;
       write(ctx, String(value), cx, y + 288, 6, '#ffe08a', { align: 'center' });
       write(ctx, label, cx, y + 340, 2.6, PALETTE.snow, { align: 'center' });

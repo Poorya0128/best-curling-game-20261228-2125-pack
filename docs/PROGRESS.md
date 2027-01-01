@@ -10,6 +10,8 @@ Work happens on the `yarnspiel` branch. Its tree holds only the entry: the pack 
 - [x] Browser play-through with mouse and keyboard (full match with extra end, four lessons)
 - [x] Visual critique rounds, drama camera, held scenes (`tools/scenes.js`)
 - [x] README, LICENSE, `main.ts`, screenshots
+- [x] Second pass (backup tag `backup-v1`): a venue per rival, heavier twang, scissors, ladder,
+  larger HUD, four new screenshots. Owner reviews the screenshots before this is pushed.
 
 Layout: `game/src/<core|yarn|physics|rules|ai|app|render|ui|audio|input>`, classic scripts
 sharing the `YS` namespace so `index.html` opens from disk. The order of the `<script>` tags is

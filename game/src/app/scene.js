@@ -138,7 +138,6 @@
     YS.backdrop.drawBackdrop(ctx, view, backdrop);
     YS.spectators.drawSpectators(ctx, view, app.time, app.cheer, venue);
     YS.lighting.drawOverlight(ctx, view, venue, app.time);
-    YS.lighting.drawUnderlight(ctx, view, venue, app.time);
     YS.wearLayer.drawWear(ctx, view, app.wear);
     YS.trailLayer.drawTrail(ctx, view, app.trail, app.delivery ? 1 : 0.85);
     YS.yarnLayer.drawLint(ctx, view, app.lint);
