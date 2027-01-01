@@ -37,5 +37,5 @@
     view.camX += (target - view.camX) * (1 - Math.exp(-dt * 6));
   }
 
-  YS.camera = Object.freeze({ SCALE, HOUSE_X, createView, resizeView, screenX, screenY, worldX, worldY, follow });
+  YS.camera = Object.freeze({ HOUSE_X, createView, resizeView, screenX, screenY, worldX, worldY, follow });
 })((globalThis.YS = globalThis.YS || {}));

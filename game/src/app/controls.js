@@ -4,7 +4,7 @@
 
   const { SHEET } = YS.config;
   const { clamp } = YS.geometry;
-  const { setPhase, isComputerTurn } = YS.state;
+  const { isComputerTurn } = YS.state;
 
   const playerIsAiming = (app) => app.screen === 'match' && !app.overlay && app.phase === 'aim' && !isComputerTurn(app);
 
@@ -142,5 +142,5 @@
     if (dx || dy) actions.aimAt(app.aim.x + dx * dt * 1.1, app.aim.y + dy * dt * 1.1);
   }
 
-  YS.controls = Object.freeze({ createActions, bindInput, steerWithKeys, playerIsAiming, setPhase });
+  YS.controls = Object.freeze({ createActions, bindInput, steerWithKeys });
 })((globalThis.YS = globalThis.YS || {}));

@@ -109,5 +109,5 @@
     drawCurler(ctx, x + 50, y + 22 + Math.sin(time * 2) * 1.5, x, y, team);
   }
 
-  YS.figures = Object.freeze({ drawCurler, drawSweepers, drawOnlookers, drawSkip });
+  YS.figures = Object.freeze({ drawSweepers, drawOnlookers, drawSkip });
 })((globalThis.YS = globalThis.YS || {}));

@@ -246,8 +246,6 @@
 
   YS.turns = Object.freeze({
     shotFromAim,
-    beginTurn,
-    startEnd,
     startMatch,
     deliver,
     deliveredStone,

@@ -75,5 +75,5 @@
     return { x, width };
   }
 
-  YS.scoreboard = Object.freeze({ drawScoreboard, drawHammer });
+  YS.scoreboard = Object.freeze({ drawScoreboard });
 })((globalThis.YS = globalThis.YS || {}));

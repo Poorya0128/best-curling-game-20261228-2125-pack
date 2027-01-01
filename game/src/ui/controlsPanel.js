@@ -99,5 +99,5 @@
     hint.forEach((line, index) => caption(ctx, line, x + 14, y + 43 + index * 17, { size: 12 }));
   }
 
-  YS.controlsPanel = Object.freeze({ drawGauge, drawHandle, drawEffort, drawTurnCard, GAUGE_WIDTH });
+  YS.controlsPanel = Object.freeze({ drawGauge, drawHandle, drawEffort, drawTurnCard });
 })((globalThis.YS = globalThis.YS || {}));

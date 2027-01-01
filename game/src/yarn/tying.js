@@ -57,5 +57,5 @@
     return tied;
   }
 
-  YS.tying = Object.freeze({ tieNeighbours, tiesOn, isTied });
+  YS.tying = Object.freeze({ tieNeighbours, tiesOn });
 })((globalThis.YS = globalThis.YS || {}));

@@ -35,5 +35,5 @@
     return before.stones.some((stone) => stone.team !== team && isFreeGuard(stone) && !now.get(stone.id).inPlay);
   }
 
-  YS.boundaries = Object.freeze({ isPastHogLine, isFreeGuard, enforceHogLine, breaksFreeGuard });
+  YS.boundaries = Object.freeze({ isFreeGuard, enforceHogLine, breaksFreeGuard });
 })((globalThis.YS = globalThis.YS || {}));

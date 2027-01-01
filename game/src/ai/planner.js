@@ -140,5 +140,5 @@
     };
   }
 
-  YS.planner = Object.freeze({ planShot, chooseShot, tryShot, wantsSweep, skipBrush });
+  YS.planner = Object.freeze({ planShot, chooseShot, wantsSweep, skipBrush });
 })((globalThis.YS = globalThis.YS || {}));

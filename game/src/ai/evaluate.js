@@ -61,5 +61,5 @@
     return value;
   }
 
-  YS.evaluate = Object.freeze({ evaluatePosition, isSheltered });
+  YS.evaluate = Object.freeze({ evaluatePosition });
 })((globalThis.YS = globalThis.YS || {}));

@@ -58,5 +58,5 @@
     region(ui, x, y - 2, width, height + 4, action);
   }
 
-  YS.widgets = Object.freeze({ FONT, createUi, beginUi, hitAt, region, panel, caption, feltButton });
+  YS.widgets = Object.freeze({ createUi, beginUi, hitAt, region, panel, caption, feltButton });
 })((globalThis.YS = globalThis.YS || {}));

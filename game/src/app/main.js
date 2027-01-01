@@ -59,6 +59,5 @@
     requestAnimationFrame(frame);
   }
 
-  YS.main = Object.freeze({ boot, update });
   boot();
 })((globalThis.YS = globalThis.YS || {}));

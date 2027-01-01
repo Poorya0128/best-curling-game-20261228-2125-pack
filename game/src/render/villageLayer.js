@@ -243,5 +243,5 @@
     }
   }
 
-  YS.villageLayer = Object.freeze({ STAND, paintVillage, paintPine });
+  YS.villageLayer = Object.freeze({ STAND, paintVillage });
 })((globalThis.YS = globalThis.YS || {}));

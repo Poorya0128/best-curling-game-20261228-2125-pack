@@ -47,5 +47,5 @@
     return shot;
   }
 
-  YS.solver = Object.freeze({ pathOf, crossingAt, solveDraw, solveHit, stopForSpeed });
+  YS.solver = Object.freeze({ crossingAt, solveDraw, solveHit, stopForSpeed });
 })((globalThis.YS = globalThis.YS || {}));

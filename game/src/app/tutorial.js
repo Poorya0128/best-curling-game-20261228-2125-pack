@@ -96,5 +96,5 @@
     });
   }
 
-  YS.tutorial = Object.freeze({ LESSONS, beginLesson, isWeightLocked, judge, drawLesson });
+  YS.tutorial = Object.freeze({ beginLesson, isWeightLocked, judge, drawLesson });
 })((globalThis.YS = globalThis.YS || {}));

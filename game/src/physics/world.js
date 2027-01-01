@@ -101,5 +101,5 @@
     return events;
   }
 
-  YS.world = Object.freeze({ createWorld, cloneWorld, step, isAtRest, runToRest, exitReason, removeStone });
+  YS.world = Object.freeze({ createWorld, cloneWorld, step, isAtRest, runToRest, removeStone });
 })((globalThis.YS = globalThis.YS || {}));

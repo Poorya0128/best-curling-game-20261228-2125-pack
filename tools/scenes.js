@@ -9,7 +9,6 @@
   const weights = YS.weights;
 
   const draw = (x, y, handle, sweepFrom) => Object.assign(YS.solver.solveDraw(x, y, handle), { sweepFrom });
-  const hit = (x, y, handle, gauge) => YS.solver.solveHit(x, y, handle, weights.speedForStop(weights.stopForGauge(gauge)));
 
   // The third end, in throwing order. Cherry leads; Marigold strings a wall
   // across the centre lane and both houses fill up behind it.
@@ -136,5 +135,5 @@
     app.time = 12;
   }
 
-  YS.scenes = Object.freeze({ stage, SCENES, runThrow, settle, buildEnd, holdThrow });
+  YS.scenes = Object.freeze({ stage });
 })((globalThis.YS = globalThis.YS || {}));

@@ -59,5 +59,5 @@
     stone.angle += stone.spin * dt;
   }
 
-  YS.stones = Object.freeze({ createStone, cloneStone, speedOf, curlAcceleration, glide });
+  YS.stones = Object.freeze({ createStone, cloneStone, speedOf, glide });
 })((globalThis.YS = globalThis.YS || {}));

@@ -31,5 +31,5 @@
     return { team, points: counting.length, counting, ranked };
   }
 
-  YS.scoring = Object.freeze({ distanceToButton, isInHouse, rankHouse, scoreEnd });
+  YS.scoring = Object.freeze({ distanceToButton, isInHouse, scoreEnd });
 })((globalThis.YS = globalThis.YS || {}));
