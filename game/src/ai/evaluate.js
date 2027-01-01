@@ -46,7 +46,7 @@
       if (isInHouse(stone) && isSheltered(world, stone)) value += sign * 1.4;
       // Early guards are worth building on, most of all without the hammer.
       if (isFreeGuard(stone)) {
-        const lane = Math.abs(stone.y) < 1 ? 7 : 4;
+        const lane = Math.abs(stone.y) < 1 ? 3.6 : 2;
         value += sign * early * lane * (stone.team === match.hammer ? 0.6 : 1);
       }
     }
@@ -56,7 +56,7 @@
       const b = byId.get(yarn.b);
       // A strand strung across the middle lane in front of the house is a wall.
       const isWall = (a.x + b.x) / 2 < -1.5 && Math.min(a.y, b.y) < 0.5 && Math.max(a.y, b.y) > -0.5;
-      value += (yarn.team === team ? 1 : -1) * (1.6 - progress * 0.6 + (isWall ? 7 * (1 - progress) : 0));
+      value += (yarn.team === team ? 1 : -1) * (1.6 - progress * 0.6 + (isWall ? 3.5 * (1 - progress) : 0));
     }
     return value;
   }

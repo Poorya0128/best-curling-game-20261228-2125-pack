@@ -11,14 +11,42 @@
   const { evaluatePosition } = YS.evaluate;
   const { crossingAt } = YS.solver;
 
-  /** Plays a shot on a throwaway copy of the match and scores what is left. */
-  function tryShot(match, shot) {
+  /** Plays a shot on a throwaway copy of the match. */
+  function imagine(match, shot) {
     const copy = Object.assign({}, match, { stats: Object.assign({}, match.stats) });
-    const team = teamToThrow(match);
     const delivery = startThrow(copy, shot);
     const events = runToRest(delivery.world);
     const ruling = completeThrow(copy, delivery, events);
-    return evaluatePosition(copy, team) - (ruling.violation ? 100 : 0);
+    return { copy, violation: ruling.violation };
+  }
+
+  /** How good a shot leaves the ice for the team throwing it. */
+  function tryShot(match, shot) {
+    const { copy, violation } = imagine(match, shot);
+    return evaluatePosition(copy, teamToThrow(match)) - (violation ? 100 : 0);
+  }
+
+  /** The other team's likeliest answers: hit what counts, or draw to the button. */
+  function replies(match) {
+    const intents = listIntents(match.world, teamToThrow(match));
+    const hits = intents.filter((intent) => intent.kind === 'takeout' || intent.kind === 'freeze').slice(0, 4);
+    const draws = intents.filter((intent) => intent.kind === 'draw').slice(0, 2);
+    return hits.concat(draws);
+  }
+
+  /** What `team` is left with once the other side has picked its best reply. */
+  function* worstReply(match, shot, team) {
+    const { copy, violation } = imagine(match, shot);
+    let worst = evaluatePosition(copy, team);
+    if (violation || copy.throwIndex >= YS.match.throwsPerEnd(copy)) return worst - (violation ? 100 : 0);
+    for (const intent of replies(copy)) {
+      for (const handle of [1, -1]) {
+        const answer = imagine(copy, aimIntent(intent, handle));
+        if (!answer.violation) worst = Math.min(worst, evaluatePosition(answer.copy, team));
+        yield 1;
+      }
+    }
+    return worst;
   }
 
   function perturb(shot, random, lineError, weightError) {
@@ -63,6 +91,14 @@
         entry.robust = total / 5;
       }
       scored.splice(0, skip.robustness, ...scored.slice(0, skip.robustness).sort((a, b) => b.robust - a.robust));
+    }
+    // And whether it still looks good after the best answer to it.
+    if (skip.lookahead) {
+      const best = scored.slice(0, skip.lookahead);
+      for (const entry of best) {
+        entry.deep = (entry.robust === undefined ? entry.value : entry.robust) + (yield* worstReply(match, entry.shot, team));
+      }
+      scored.splice(0, best.length, ...best.sort((a, b) => b.deep - a.deep));
     }
 
     const choice = scored[Math.floor(random.next() * Math.min(skip.pickFrom, scored.length))];

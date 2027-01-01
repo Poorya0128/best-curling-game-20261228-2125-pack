@@ -13,6 +13,7 @@
       considers: 14,
       pickFrom: 4,
       robustness: 0,
+      lookahead: 0,
       sweeps: 0.45,
     }),
     Object.freeze({
@@ -24,6 +25,7 @@
       considers: 44,
       pickFrom: 2,
       robustness: 0,
+      lookahead: 0,
       sweeps: 0.85,
     }),
     Object.freeze({
@@ -35,6 +37,7 @@
       considers: 200,
       pickFrom: 1,
       robustness: 6,
+      lookahead: 5,
       sweeps: 1,
     }),
   ]);
