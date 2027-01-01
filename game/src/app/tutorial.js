@@ -68,6 +68,8 @@
 
   function judge(app, stone) {
     app.tutorial.result = LESSONS[app.tutorial.index].passed(app, stone) ? 'passed' : 'missed';
+    // The learner's team stays on the card; lessons have no turns to alternate.
+    app.match.throwIndex = 0;
     if (app.tutorial.result === 'passed') YS.effects.chime(app.synth, [523, 659, 784]);
     setPhase(app, 'lesson');
   }

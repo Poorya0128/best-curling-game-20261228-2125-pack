@@ -125,7 +125,7 @@
     if (app.screen === 'title') {
       YS.menus.drawTitle(ctx, ui, view, app.options, actions);
     } else {
-      if (app.reveal) {
+      if (app.reveal && app.overlay !== 'summary') {
         YS.scoringReveal.drawReveal(ctx, ui, view, app.reveal, app.match, app.names, actions.continueMatch);
       }
       YS.scoreboard.drawScoreboard(ctx, view, app.match, app.names);
