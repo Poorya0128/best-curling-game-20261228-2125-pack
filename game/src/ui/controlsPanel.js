@@ -10,6 +10,20 @@
   const ZONE_COLORS = ['#6d3b67', '#2b5287', '#2f6f6a', '#9c561c', '#93252f'];
   const GAUGE_WIDTH = 372;
   const HEIGHT = 74;
+  const HANDLE_WIDTH = 124;
+  const SCISSORS_WIDTH = 104;
+  const CARD_WIDTH = 262;
+  /** The bottom edge, left to right: whole sheet, handle, gauge, scissors, turn card. */
+  const WIDTHS = [230, HANDLE_WIDTH, GAUGE_WIDTH + 20, SCISSORS_WIDTH, CARD_WIDTH];
+
+  /** Where each piece of the bottom edge starts, with even gaps between them. */
+  function footerLayout(view) {
+    const gap = (view.width - 20 - WIDTHS.reduce((sum, width) => sum + width)) / 4;
+    const starts = [];
+    WIDTHS.reduce((x, width) => starts.push(x) && x + width + gap, 10);
+    const [minimap, handle, gauge, scissors, card] = starts;
+    return { y: view.height - 80, height: HEIGHT, minimap, handle, gauge, scissors, card, widths: WIDTHS };
+  }
 
   function drawGauge(ctx, ui, x, y, gauge, team, actions) {
     const { ZONES, zoneName, restName } = YS.weights;
@@ -41,7 +55,7 @@
   }
 
   function drawHandle(ctx, ui, x, y, handle, actions) {
-    panel(ctx, x, y, 116, HEIGHT);
+    panel(ctx, x, y, HANDLE_WIDTH, HEIGHT);
     const cx = x + 31;
     const cy = y + 37;
     circle(ctx, cx, cy, 21);
@@ -64,15 +78,15 @@
     ctx.lineTo(tipX + Math.cos(end) * 7, tipY + Math.sin(end) * 7);
     ctx.lineTo(tipX - Math.cos(end) * 7, tipY - Math.sin(end) * 7);
     ctx.fill();
-    caption(ctx, 'curls', x + 85, y + 15, { size: 14, align: 'center', color: '#b9d4d0' });
-    YS.stitchFont.write(ctx, handle > 0 ? 'DOWN' : 'UP', x + 85, y + 26, 2.5, '#ffe08a', { align: 'center' });
-    caption(ctx, 'Q / E', x + 85, y + 61, { size: 14, align: 'center', color: '#b9d4d0' });
-    region(ui, x, y, 116, HEIGHT, actions.flipHandle);
+    caption(ctx, 'curls', x + 89, y + 15, { size: 14, align: 'center', color: '#b9d4d0' });
+    YS.stitchFont.write(ctx, handle > 0 ? 'DOWN' : 'UP', x + 89, y + 27, 2.4, '#ffe08a', { align: 'center' });
+    caption(ctx, 'Q / E', x + 89, y + 61, { size: 14, align: 'center', color: '#b9d4d0' });
+    region(ui, x, y, HANDLE_WIDTH, HEIGHT, actions.flipHandle);
   }
 
   /** The scissors button: armed, ready, or gone. `held` is false once used. */
   function drawScissors(ctx, ui, x, y, held, armed, usable, actions) {
-    panel(ctx, x, y, 104, HEIGHT, armed ? '#b4313c' : PALETTE.loden, { stitch: armed || usable ? '#ffe08a' : 'rgba(246,240,226,0.35)' });
+    panel(ctx, x, y, SCISSORS_WIDTH, HEIGHT, armed ? '#b4313c' : PALETTE.loden, { stitch: armed || usable ? '#ffe08a' : 'rgba(246,240,226,0.35)' });
     ctx.save();
     ctx.globalAlpha = held ? 1 : 0.35;
     circle(ctx, x + 52, y + 27, 21);
@@ -82,7 +96,7 @@
     ctx.restore();
     YS.stitchFont.write(ctx, !held ? 'USED' : armed ? 'CANCEL' : 'SNIP', x + 52, y + 51, 2.3, held ? PALETTE.snow : '#9fb0b8', { align: 'center' });
     caption(ctx, 'C', x + 91, y + 13, { size: 14, align: 'center', color: '#b9d4d0' });
-    if (usable || armed) region(ui, x, y, 104, HEIGHT, actions.scissors);
+    if (usable || armed) region(ui, x, y, SCISSORS_WIDTH, HEIGHT, actions.scissors);
   }
 
   /**
@@ -95,7 +109,7 @@
     const call = effort > 0.7 ? 'HURRY HARD!' : sweeping ? 'SWEEP!' : 'WHOA!';
     YS.stitchFont.write(ctx, call, x + 2, y + 7, 3, sweeping ? '#ffe08a' : PALETTE.snow);
     const hint = sweeping ? (human ? 'scrub or hold Space' : 'their sweepers') : 'stone pace';
-    caption(ctx, hint, x + GAUGE_WIDTH, y + 17, { size: 15, align: 'right', color: '#b9d4d0' });
+    caption(ctx, hint, x + GAUGE_WIDTH, y + 17, { size: 15, align: 'right', color: '#b9d4d0', width: 150 });
     const level = sweeping ? effort : pace;
     const step = GAUGE_WIDTH / 22;
     for (let i = 0; i < 22; i++) {
@@ -114,12 +128,12 @@
    */
   function drawTurnCard(ctx, x, y, team, title, hint) {
     const side = TEAMS[team] || { light: '#cfe3e0', color: '#4fa6a0' };
-    panel(ctx, x, y, 262, HEIGHT, PALETTE.loden, { stitch: side.light });
+    panel(ctx, x, y, CARD_WIDTH, HEIGHT, PALETTE.loden, { stitch: side.light });
     patch(ctx, (c) => roundedRect(c, x + 7, y + 7, 8, HEIGHT - 14, 4), side.color, { shadow: 0, texture: false });
     button(ctx, x + 32, y + 21, 11, side.color);
     YS.stitchFont.write(ctx, title, x + 50, y + 11, 2.7, side.light);
-    hint.forEach((line, index) => caption(ctx, line, x + 24, y + 44 + index * 18, { size: 15, weight: 700 }));
+    hint.forEach((line, index) => caption(ctx, line, x + 24, y + 44 + index * 18, { size: 15, weight: 700, width: 226 }));
   }
 
-  YS.controlsPanel = Object.freeze({ HEIGHT, drawGauge, drawHandle, drawScissors, drawEffort, drawTurnCard });
+  YS.controlsPanel = Object.freeze({ HEIGHT, footerLayout, drawGauge, drawHandle, drawScissors, drawEffort, drawTurnCard });
 })((globalThis.YS = globalThis.YS || {}));

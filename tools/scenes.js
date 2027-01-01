@@ -29,6 +29,7 @@
   function runThrow(app, shot, stop) {
     const delivery = rules.startThrow(app.match, shot);
     app.delivery = delivery;
+    app.aim.handle = shot.handle;
     app.events = [];
     app.eventCursor = 0;
     app.trail = YS.trailLayer.createTrail();

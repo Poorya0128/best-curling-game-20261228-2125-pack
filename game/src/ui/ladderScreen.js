@@ -78,7 +78,9 @@
     const cx = view.width / 2;
     const top = view.midY - 330;
     const champion = app.ladderWon >= YS.ladder.RUNGS.length;
-    write(ctx, champion ? 'CHAMPION OF THE BONSPIEL!' : 'THE YARN LADDER', cx, top, champion ? 5 : 7, champion ? '#ffe08a' : PALETTE.snow, { align: 'center', shadow: '#b4313c' });
+    // The heading hangs on a board of its own, over the rail rather than astride it.
+    panel(ctx, cx - 500, top - 18, 1000, 110, PALETTE.loden, { radius: 22 });
+    write(ctx, champion ? 'CHAMPION OF THE BONSPIEL!' : 'THE YARN LADDER', cx, top + (champion ? 7 : 0), champion ? 5 : 7, champion ? '#ffe08a' : PALETTE.snow, { align: 'center', shadow: '#b4313c' });
     caption(ctx, `Beat each rival on their own ice. ${app.options.ends} ends, ${app.options.stones} stones a side, one pair of scissors.`, cx, top + 70, { size: 18, align: 'center' });
     const y = top + 100;
     // The strand that joins the rungs.

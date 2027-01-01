@@ -35,14 +35,16 @@
     const left = Math.max(22, view.width / 2 - 618);
     const cx = left + 292;
     const top = view.midY - 396;
+    const menuTop = top + 168;
+    // The title patch is sewn over the top of the menu board, so no sliver of
+    // ice (or its hog line) shows between the two.
+    panel(ctx, left, top + 136, 584, 538, PALETTE.loden, { radius: 22 });
     panel(ctx, left, top, 584, 152, PALETTE.loden, { radius: 26 });
     write(ctx, 'YARNSPIEL', cx, top + 22, 9.6, PALETTE.snow, { align: 'center', shadow: '#b4313c' });
     write(ctx, 'CURLING WHERE YOUR STONES HOLD HANDS', cx, top + 116, 2.5, '#ffe08a', { align: 'center' });
     button(ctx, left + 26, top + 24, 12, TEAMS[0].color);
     button(ctx, left + 558, top + 24, 12, TEAMS[1].color);
 
-    const menuTop = top + 168;
-    panel(ctx, left, menuTop, 584, 506, PALETTE.loden, { radius: 22 });
     feltButton(ctx, ui, left + 28, menuTop + 22, 528, 60, 'TOURNAMENT LADDER', actions.ladder, { color: '#2f6a52', cell: 3.6 });
     feltButton(ctx, ui, left + 28, menuTop + 94, 258, 52, 'PLAY COMPUTER', () => actions.start('cpu'), { color: TEAMS[0].dark, cell: 2.8 });
     feltButton(ctx, ui, left + 298, menuTop + 94, 258, 52, 'TWO PLAYERS', () => actions.start('duo'), { color: '#8a5a07', cell: 2.8 });
@@ -121,8 +123,11 @@
     const champion = app.ladderRung === YS.ladder.RUNGS.length - 1 && winner === 0;
     YS.banners.drawRibbon(ctx, champion ? 'CHAMPION!' : `${names[winner]} WINS`, view.width / 2, y + 6, 6, TEAMS[winner].dark);
     write(ctx, `${match.totals[0]} - ${match.totals[1]}`, view.width / 2, y + 74, 10, PALETTE.snow, { align: 'center' });
-    const column = Math.min(52, 400 / match.lines[0].length);
-    const left = view.width / 2 - (column * match.lines[0].length) / 2 + 40;
+    // The line scores share out the bar to the right of the longer name.
+    const from = x + 68 + Math.max(...names.map((name) => YS.stitchFont.widthOf(name, 2.9)));
+    const room = x + 614 - from;
+    const column = Math.min(52, room / match.lines[0].length);
+    const left = from + (room - column * match.lines[0].length) / 2;
     for (const team of [0, 1]) {
       const rowY = y + 178 + team * 46;
       patch(ctx, (c) => roundedRect(c, x + 30, rowY, 600, 40, 9), TEAMS[team].dark, { shadow: 3, stitch: TEAMS[team].light, stitchWidth: 1 });

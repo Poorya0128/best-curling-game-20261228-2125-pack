@@ -70,12 +70,38 @@
     ctx.restore();
   }
 
-  /** The computer skip's call: a ring where it wants the stone, or sights on its target. */
-  function drawCall(ctx, view, intent, team, time) {
+  /** Which side of its mark each call's words took: chosen once, kept for the whole call. */
+  const callSides = new WeakMap();
+  const CALL_CELL = 2.8;
+  const CALL_HEIGHT = CALL_CELL * 7.5;
+  const callRadius = (view) => STONE.radius * view.scale * 1.5;
+
+  /**
+   * The top of a call's words: above its mark, or below it when a shout still
+   * rising there (`avoid`, screen boxes) or the upper rail is in the way.
+   */
+  function callTop(view, intent, avoid = []) {
     const { screenX, screenY } = YS.camera;
     const x = screenX(view, intent.x);
     const y = screenY(view, intent.y);
-    const radius = YS.config.STONE.radius * view.scale * 1.5;
+    const spots = [y - callRadius(view) - 30, y + callRadius(view) + 12];
+    if (!callSides.has(intent)) {
+      const half = YS.stitchFont.widthOf(YS.candidates.callOf(intent), CALL_CELL) / 2;
+      const clear = (top) =>
+        top >= screenY(view, -SHEET.halfWidth) &&
+        top + CALL_HEIGHT <= screenY(view, SHEET.halfWidth) &&
+        !avoid.some((box) => box.x < x + half && x - half < box.x + box.width && box.y < top + CALL_HEIGHT && top < box.y + box.height);
+      callSides.set(intent, !clear(spots[0]) && clear(spots[1]) ? 1 : 0);
+    }
+    return spots[callSides.get(intent)];
+  }
+
+  /** The computer skip's call: a ring where it wants the stone, or sights on its target. */
+  function drawCall(ctx, view, intent, team, time, avoid = []) {
+    const { screenX, screenY } = YS.camera;
+    const x = screenX(view, intent.x);
+    const y = screenY(view, intent.y);
+    const radius = callRadius(view);
     const { light } = YS.config.TEAMS[team];
     ctx.save();
     ctx.lineDashOffset = -time * 20;
@@ -95,8 +121,9 @@
       }
     }
     ctx.restore();
-    YS.stitchFont.write(ctx, YS.candidates.callOf(intent), x, y - radius - 30, 2.8, light, { align: 'center', shadow: '#1b2233' });
+    const top = callTop(view, intent, avoid);
+    YS.stitchFont.write(ctx, YS.candidates.callOf(intent), x, top, CALL_CELL, light, { align: 'center', shadow: '#1b2233' });
   }
 
-  YS.aimLayer = Object.freeze({ guidePath, drawGuide, drawCall });
+  YS.aimLayer = Object.freeze({ guidePath, drawGuide, callTop, drawCall });
 })((globalThis.YS = globalThis.YS || {}));
