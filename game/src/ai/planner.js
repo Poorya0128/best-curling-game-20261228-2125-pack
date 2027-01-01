@@ -21,9 +21,9 @@
   }
 
   /** How good a shot leaves the ice for the team throwing it. */
-  function tryShot(match, shot) {
+  function tryShot(match, shot, yarnLove) {
     const { copy, violation } = imagine(match, shot);
-    return evaluatePosition(copy, teamToThrow(match)) - (violation ? 100 : 0);
+    return evaluatePosition(copy, teamToThrow(match), yarnLove) - (violation ? 100 : 0);
   }
 
   /** The other team's likeliest answers: hit what counts, or draw to the button. */
@@ -75,7 +75,7 @@
     const scored = [];
     for (const { intent, handle } of options) {
       const shot = aimIntent(intent, handle);
-      scored.push({ intent, shot, value: tryShot(match, shot) });
+      scored.push({ intent, shot, value: tryShot(match, shot, skip.yarnLove) });
       yield scored.length / options.length;
     }
     scored.sort((a, b) => b.value - a.value);
@@ -85,7 +85,7 @@
       for (const entry of scored.slice(0, skip.robustness)) {
         let total = entry.value * 2;
         for (let i = 0; i < 3; i++) {
-          total += tryShot(match, perturb(entry.shot, random, 0.07, 0.35));
+          total += tryShot(match, perturb(entry.shot, random, 0.07, 0.35), skip.yarnLove);
           yield 1;
         }
         entry.robust = total / 5;

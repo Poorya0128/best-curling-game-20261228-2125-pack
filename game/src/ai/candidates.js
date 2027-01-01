@@ -43,9 +43,12 @@
     const theirs = live.filter((stone) => stone.team !== team).sort(byButton);
     const ours = live.filter((stone) => stone.team === team).sort(byButton);
 
-    for (const stone of theirs.slice(0, 4)) {
-      for (const kind of Object.keys(HIT_GAUGES)) intents.push({ kind, x: stone.x, y: stone.y });
-    }
+    theirs.slice(0, 3).forEach((stone, rank) => {
+      // Only the two stones that matter most are worth a gentle raise.
+      for (const kind of Object.keys(HIT_GAUGES)) {
+        if (kind !== 'raise' || rank < 2) intents.push({ kind, x: stone.x, y: stone.y });
+      }
+    });
     if (theirs.length) add('freeze', theirs[0].x - STONE.radius * 2 - 0.03, theirs[0].y);
     for (const stone of ours.slice(0, 3)) {
       // A guard's partner goes wide, to string a wall across the lane.

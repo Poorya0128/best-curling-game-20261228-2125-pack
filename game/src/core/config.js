@@ -22,7 +22,7 @@
   const ICE = Object.freeze({ friction: 0.3, sweepGlide: 0.14, curl: 0.088, sweepStraighten: 0.34 });
 
   const YARN = Object.freeze({
-    tieRange: 1.6,
+    tieRange: 1.75,
     tiesPerStone: 2,
     // Bowstring: a stone pressing on the middle of a strand.
     bowStiffness: 9,
