@@ -1,5 +1,5 @@
 // A match between two computer skips, replayed to a chosen moment. The title
-// screen stands on it, and `index.html?scene=...` holds it still for a look.
+// screen stands on it.
 (function (YS) {
   'use strict';
 
@@ -52,7 +52,6 @@
     app.banners = YS.banners.createBanners();
     YS.wearLayer.clearWear(app.wear);
     replayMatch(app, 12, 12, { skip: 'bobbin' });
-    app.camera = null;
     app.view.camX = YS.camera.HOUSE_X;
   }
 

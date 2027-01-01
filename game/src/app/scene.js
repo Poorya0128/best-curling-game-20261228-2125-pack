@@ -69,17 +69,17 @@
 
   function drawFooter(ctx, app, actions) {
     const { view, ui } = app;
-    const bottom = view.height - 90;
-    YS.minimap.drawMinimap(ctx, view, 12, bottom, 322, shownWorld(app));
-    const gaugeX = view.width / 2 - 162;
+    const bottom = view.height - 78;
+    YS.minimap.drawMinimap(ctx, view, 12, bottom, 262, shownWorld(app));
+    const gaugeX = view.width / 2 - 184;
     const computer = isComputerTurn(app);
     if (app.phase === 'pan' || app.phase === 'slide' || app.phase === 'settle') {
-      YS.controlsPanel.drawEffort(ctx, gaugeX, bottom + 12, app.effort, !computer);
+      YS.controlsPanel.drawEffort(ctx, gaugeX, bottom + 10, app.effort, !computer);
     } else {
       const shut = computer || YS.tutorial.isWeightLocked(app);
       const idle = { setGauge: () => {}, flipHandle: () => {} };
-      YS.controlsPanel.drawGauge(ctx, ui, gaugeX, bottom + 12, app.aim.gauge, YS.match.teamToThrow(app.match), shut ? idle : actions);
-      YS.controlsPanel.drawHandle(ctx, ui, gaugeX - 146, bottom, app.aim.handle, computer ? idle : actions);
+      YS.controlsPanel.drawGauge(ctx, ui, gaugeX, bottom + 10, app.aim.gauge, YS.match.teamToThrow(app.match), shut ? idle : actions);
+      YS.controlsPanel.drawHandle(ctx, ui, gaugeX - 134, bottom, app.aim.handle, computer ? idle : actions);
     }
     drawTurnCard(ctx, app, computer, bottom);
   }
@@ -99,7 +99,7 @@
       title = 'MEASURING';
       hint = ['Closest stones count', 'Scoring gives up the hammer'];
     }
-    YS.controlsPanel.drawTurnCard(ctx, view.width - 262, bottom, measuring ? null : team, title, hint);
+    YS.controlsPanel.drawTurnCard(ctx, view.width - 248, bottom, measuring ? null : team, title, hint);
   }
 
   function drawPlayfield(ctx, app) {
@@ -115,6 +115,7 @@
     YS.stoneLayer.drawStones(ctx, view, world.stones);
     drawCurlers(ctx, app);
     YS.particles.drawParticles(ctx, view, app.particles);
+    YS.snowfall.drawSnow(ctx, view, app.time);
   }
 
   function drawFrame(app, actions) {

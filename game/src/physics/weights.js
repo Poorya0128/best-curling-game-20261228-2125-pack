@@ -22,8 +22,8 @@
   const ZONES = [
     { to: 0.3, name: 'Guard' },
     { to: 0.64, name: 'Draw' },
-    { to: 0.76, name: 'Control' },
-    { to: 0.9, name: 'Takeout' },
+    { to: 0.76, name: 'Tap' },
+    { to: 0.9, name: 'Hit' },
     { to: 1.01, name: 'Peel' },
   ];
 

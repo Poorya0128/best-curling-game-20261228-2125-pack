@@ -1,6 +1,7 @@
-// Held moments for `index.html?scene=...`. Each one is reached by playing real
-// throws through the real rules: two computer ends for the scoreboard, then a
-// scripted third end. Add `&go` to let the moment play on.
+// Held moments used for the screenshots. Inject this into the open game and call
+// YS.scenes.stage(YS.app, name). Each moment is reached by playing real throws
+// through the real rules: two computer ends for the scoreboard, then a scripted
+// third end, so every pictured position is one a player can reach.
 (function (YS) {
   'use strict';
 
@@ -85,7 +86,7 @@
     },
     house(app) {
       buildEnd(app, 10);
-      app.aim = { x: -0.75, y: -1.3, handle: 1, gauge: 0.57 };
+      app.aim = { x: -1.45, y: -1.2, handle: 1, gauge: 0.57 };
       YS.state.setPhase(app, 'aim');
     },
     twang(app) {
@@ -111,18 +112,24 @@
     },
   };
 
+  /** Builds the named moment and holds it still. */
   function stage(app, name) {
+    app.frozen = true;
     app.screen = 'match';
+    app.overlay = null;
+    app.tutorial = null;
+    app.delivery = null;
+    app.reveal = null;
+    app.options.mode = 'cpu';
     app.random = YS.random.createRandom(8);
-    const scene = SCENES[name];
-    if (scene) scene(app);
-    else {
-      YS.showcase.replayMatch(app, 12, 12, { skip: 'bobbin' });
-      YS.state.setPhase(app, 'aim');
-    }
+    app.particles = YS.particles.createParticles();
+    app.banners = YS.banners.createBanners();
+    app.twangs.clear();
+    YS.wearLayer.clearWear(app.wear);
+    SCENES[name](app);
     app.banners.big = null;
     app.view.camX = YS.camera.HOUSE_X;
-    app.frozen = Boolean(scene) && !location.search.includes('&go');
+    app.time = 12;
   }
 
   YS.scenes = Object.freeze({ stage, SCENES, runThrow, settle, buildEnd, holdThrow });

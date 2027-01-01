@@ -43,9 +43,7 @@
       pending = setTimeout(() => fit(app), 120);
     });
 
-    const scene = new URLSearchParams(location.search).get('scene');
-    if (scene) YS.scenes.stage(app, scene);
-    else YS.showcase.setAttract(app);
+    YS.showcase.setAttract(app);
     YS.app = app;
 
     let last = performance.now();

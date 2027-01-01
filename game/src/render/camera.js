@@ -6,11 +6,12 @@
   const { SHEET } = YS.config;
   const { clamp } = YS.geometry;
 
-  const SCALE = 114;
-  const HOUSE_X = -2.35;
+  const SCALE = 108;
+  // The resting camera leaves room past the back line for the grandstand.
+  const HOUSE_X = -1.8;
 
   function createView() {
-    return { width: 1280, height: 800, zoom: 1, ratio: 1, scale: SCALE, midY: 414, camX: HOUSE_X };
+    return { width: 1280, height: 800, zoom: 1, ratio: 1, scale: SCALE, midY: 410, camX: HOUSE_X };
   }
 
   function resizeView(view, cssWidth, cssHeight, pixelRatio) {
@@ -18,7 +19,7 @@
     view.width = cssWidth / view.zoom;
     view.height = cssHeight / view.zoom;
     view.ratio = Math.min(2, view.zoom * pixelRatio);
-    view.midY = view.height / 2 + 14;
+    view.midY = view.height / 2 + 10;
   }
 
   const screenX = (view, x) => (x - view.camX) * view.scale + view.width / 2;

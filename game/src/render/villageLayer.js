@@ -6,6 +6,8 @@
   const { SHEET } = YS.config;
   const { PALETTE, patch, polygon, circle, roundedRect, stitches, button } = YS.felt;
 
+  const STAND = Object.freeze({ from: 3.08, to: 4.42, rows: Object.freeze([3.46, 4.04]) });
+
   function paintGround(ctx, map, random) {
     ctx.fillStyle = PALETTE.spruce;
     ctx.fillRect(0, 0, map.width, map.height);
@@ -172,6 +174,33 @@
     }
   }
 
+  /** Felt benches behind the far end board, where the keenest watch from. */
+  function paintGrandstand(ctx, map) {
+    const left = map.px(STAND.from);
+    const top = map.py(-SHEET.halfWidth) - 16;
+    const height = map.py(SHEET.halfWidth) + 16 - top;
+    const width = (STAND.to - STAND.from) * map.s;
+    patch(ctx, (c) => roundedRect(c, left, top, width, height, 12), '#5b3a4e', { shadow: 8, stitch: 'rgba(246,240,226,0.6)' });
+    for (const x of STAND.rows) {
+      patch(ctx, (c) => roundedRect(c, map.px(x) - 20, top + 10, 40, height - 20, 7), PALETTE.walnut, { shadow: 4 });
+      for (let y = top + 44; y < top + height - 12; y += 52) {
+        stitches(ctx, [[map.px(x) - 17, y], [map.px(x) + 17, y]], 'rgba(255,220,180,0.4)', 2);
+      }
+    }
+    // A scalloped awning along the outer edge.
+    const edge = map.px(STAND.to);
+    for (let y = top, i = 0; y < top + height - 4; y += 34, i++) {
+      patch(ctx, (c) => {
+        c.beginPath();
+        c.moveTo(edge + 40, y);
+        c.lineTo(edge, y);
+        c.arc(edge, y + 17, 17, -Math.PI / 2, Math.PI / 2, true);
+        c.lineTo(edge + 40, y + 34);
+        c.closePath();
+      }, i % 2 ? PALETTE.snow : PALETTE.crimson, { shadow: 4 });
+    }
+  }
+
   function paintVillage(ctx, map) {
     const random = YS.random.createRandom(23);
     const top = map.py(-SHEET.halfWidth);
@@ -205,6 +234,7 @@
         paintPine(ctx, x + 38, y + 48, random.range(38, 56), random.pick(greens));
       }
     }
+    paintGrandstand(ctx, map);
     for (let i = 0; i < map.width / 14; i++) {
       const y = random.next() < 0.5 ? random.range(0, top - 30) : random.range(bottom + 30, map.height);
       circle(ctx, random.range(0, map.width), y, random.range(0.8, 2.4));
@@ -213,5 +243,5 @@
     }
   }
 
-  YS.villageLayer = Object.freeze({ paintVillage, paintPine });
+  YS.villageLayer = Object.freeze({ STAND, paintVillage, paintPine });
 })((globalThis.YS = globalThis.YS || {}));

@@ -37,7 +37,7 @@
     },
     {
       title: 'CUT THE YARN',
-      lines: ['Heavy weight breaks the strand.', 'Wheel up to Takeout or Peel', 'and hit the middle of the wall.'],
+      lines: ['Heavy weight breaks the strand.', 'Wheel up to Hit or Peel', 'and hit the middle of the wall.'],
       gauge: 0.82,
       setup: wall,
       passed: (app) => app.events.some((event) => event.type === 'snap'),

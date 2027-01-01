@@ -194,6 +194,7 @@
   function paintSheet(ctx, map) {
     const random = YS.random.createRandom(7);
     paintIce(ctx, map, random);
+    YS.iceEmblem.paintEmblem(ctx, map.px(-4.4), map.py(0));
     paintHouse(ctx, map);
     paintLines(ctx, map);
     paintReflections(ctx, map, random);

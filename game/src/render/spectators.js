@@ -78,6 +78,14 @@
       }
     }
     seats.sort((a, b) => a.lift - b.lift);
+    // The grandstand, back row first so the nearer rows overlap it.
+    for (const x of [...YS.villageLayer.STAND.rows].reverse()) {
+      for (let y = -SHEET.halfWidth + 0.35; y < SHEET.halfWidth; y += random.range(0.48, 0.66)) {
+        // A few empty places keep the benches from looking like a pattern.
+        if (random.next() < 0.14) continue;
+        seats.push({ x: x + random.range(-0.14, 0.14), y: y + random.range(-0.05, 0.05), row: 0, lift: 0, who: random.int(0, cast.length - 1), phase: random.range(0, 6.28) });
+      }
+    }
   }
 
   /** `cheer` is seconds of celebration remaining. */
@@ -85,14 +93,15 @@
     const { screenX, screenY } = YS.camera;
     if (!cast || cast[0].ratio !== view.ratio) prepare(view.ratio);
     const top = screenY(view, -SHEET.halfWidth) - 17;
-    const bottom = screenY(view, SHEET.halfWidth) + 17;
+    const bottom = screenY(view, SHEET.halfWidth);
     for (const seat of seats) {
       const x = screenX(view, seat.x);
       if (x < -SIZE.width || x > view.width + SIZE.width) continue;
       const excited = cheer > 0 && Math.sin(time * 9 + seat.phase) > -0.35;
       const hop = excited ? Math.abs(Math.sin(time * 11 + seat.phase)) * 9 : Math.sin(time * 2.1 + seat.phase) * 1.4;
       const person = cast[seat.who];
-      const feet = seat.row < 0 ? top - 3 : bottom + 55;
+      let feet = seat.row < 0 ? top - 3 : bottom + 64;
+      if (seat.row === 0) feet = screenY(view, seat.y) + 30;
       ctx.drawImage(excited ? person.up : person.down, x - SIZE.width / 2, feet - SIZE.height + seat.lift - hop, SIZE.width, SIZE.height);
     }
   }
