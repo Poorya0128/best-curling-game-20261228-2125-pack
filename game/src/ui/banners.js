@@ -46,17 +46,21 @@
     write(ctx, text, x, y - cell * 3.5, cell, PALETTE.snow, { align: 'center' });
   }
 
-  function drawBanners(ctx, view, banners) {
+  /** Shouts sit on the ice, so they are drawn with the playfield. */
+  function drawShouts(ctx, view, banners) {
     const { screenX, screenY } = YS.camera;
     for (const item of banners.shouts) {
-      const fade = Math.min(1, (item.life - item.age) * 3);
-      ctx.globalAlpha = fade;
-      write(ctx, item.text, screenX(view, item.x), screenY(view, item.y) - 58 - item.age * 16, 3.4, item.color, {
+      ctx.globalAlpha = Math.min(1, (item.life - item.age) * 3);
+      write(ctx, item.text, screenX(view, item.x), screenY(view, item.y) - 30 - item.age * 16, 4.2, item.color, {
         align: 'center',
         shadow: '#1b2233',
       });
     }
     ctx.globalAlpha = 1;
+  }
+
+  /** The big banner hangs over the sheet and ignores the camera. */
+  function drawHeadline(ctx, view, banners) {
     const big = banners.big;
     if (!big) return;
     const pop = Math.min(1, big.age * 7);
@@ -68,5 +72,5 @@
     ctx.restore();
   }
 
-  YS.banners = Object.freeze({ createBanners, announce, shout, updateBanners, drawBanners, drawRibbon });
+  YS.banners = Object.freeze({ createBanners, announce, shout, updateBanners, drawShouts, drawHeadline, drawRibbon });
 })((globalThis.YS = globalThis.YS || {}));

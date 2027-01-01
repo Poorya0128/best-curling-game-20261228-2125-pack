@@ -9,6 +9,7 @@
       canvas,
       ctx: canvas.getContext('2d'),
       view: YS.camera.createView(),
+      drama: null,
       backdrop: null,
       ui: YS.widgets.createUi(),
       synth: YS.synth.createSynth(),

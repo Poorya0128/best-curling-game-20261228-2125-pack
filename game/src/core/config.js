@@ -25,9 +25,10 @@
     tieRange: 1.6,
     tiesPerStone: 2,
     // Bowstring: a stone pressing on the middle of a strand.
-    bowStiffness: 12,
-    bowDamping: 1.1,
-    bowSnapDepth: 0.42,
+    bowStiffness: 9,
+    // Drag on the way back out only, so a rebound is softer than the hit.
+    bowDamping: 2.4,
+    bowSnapDepth: 0.6,
     // Tether: the two tied stones being pulled apart.
     tetherStiffness: 30,
     tetherDamping: 1.6,

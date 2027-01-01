@@ -34,14 +34,16 @@
     twang(app, event) {
       effects.twang(app.synth, event.speed);
       app.twangs.set(event.key, 0.7);
-      shout(app.banners, 'TWANG!', event.x, event.y, YS.config.TEAMS[event.team].light);
+      shout(app.banners, 'TWANG!', event.x + 0.35, event.y - 0.55, YS.config.TEAMS[event.team].light);
+      if (event.speed > 0.9) YS.dramaCamera.lean(app.drama, event.x, event.y);
     },
     snap(app, event) {
       effects.snap(app.synth);
       particles.fibres(app.particles, event.x, event.y, event.team);
       leaveLint(app, event);
       app.cheer = Math.max(app.cheer, 1.2);
-      shout(app.banners, 'SNAP!', event.x, event.y, '#ffffff');
+      shout(app.banners, 'SNAP!', event.x + 0.35, event.y - 0.55, '#ffffff');
+      YS.dramaCamera.lean(app.drama, event.x, event.y);
     },
     out(app, event) {
       effects.thud(app.synth);

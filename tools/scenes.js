@@ -92,7 +92,7 @@
     twang(app) {
       buildEnd(app, 10);
       let deepest = 0;
-      const shot = { aimX: 0, aimY: -0.56, speed: weights.speedForStop(weights.stopForGauge(0.64)), handle: 1, sweepFrom: -12 };
+      const shot = { aimX: 0, aimY: -0.58, speed: weights.speedForStop(weights.stopForGauge(0.64)), handle: 1, sweepFrom: -12 };
       // Hold the instant the strand is drawn back furthest.
       holdThrow(app, shot, (stone, world) => {
         let depth = 0;
@@ -101,6 +101,9 @@
         deepest = Math.max(deepest, depth);
         return turned;
       });
+      const twang = app.events.find((event) => event.type === 'twang');
+      YS.dramaCamera.lean(app.drama, twang.x, twang.y);
+      app.drama.zoom = YS.dramaCamera.ZOOM;
     },
     score(app) {
       buildEnd(app, 10);
@@ -123,6 +126,7 @@
     app.options.mode = 'cpu';
     app.random = YS.random.createRandom(8);
     app.particles = YS.particles.createParticles();
+    app.drama = YS.dramaCamera.createDrama();
     app.banners = YS.banners.createBanners();
     app.twangs.clear();
     YS.wearLayer.clearWear(app.wear);

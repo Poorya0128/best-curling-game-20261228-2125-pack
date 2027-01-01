@@ -113,17 +113,21 @@
     ctx.setLineDash([]);
   }
 
-  /** `twangs` maps a yarn's stone pair to seconds left of wobble. */
-  function drawYarns(ctx, view, world, time, twangs) {
+  /**
+   * `twangs` maps a yarn's stone pair to seconds left of wobble; `alpha` lets
+   * the yarn fall back while the end is being measured.
+   */
+  function drawYarns(ctx, view, world, time, twangs, alpha = 1) {
     const byId = new Map(world.stones.map((stone) => [stone.id, stone]));
     const radius = STONE.radius * view.scale;
     ctx.save();
+    ctx.globalAlpha = alpha;
     const looped = new Map();
     for (const yarn of world.yarns) {
       if (!byId.get(yarn.a) || !byId.get(yarn.b)) continue;
       const ring = (twangs && twangs.get(YS.yarnPhysics.pairKey(yarn.a, yarn.b))) || 0;
       const points = resample(strandPoints(view, yarn, byId), 7.5, ring * 9, time * 38);
-      drawStrand(ctx, points, yarn.team, 7.5, yarn.strain);
+      drawStrand(ctx, points, yarn.team, 9.5, yarn.strain);
       looped.set(yarn.a, yarn.team);
       looped.set(yarn.b, yarn.team);
     }
@@ -148,7 +152,7 @@
           screenY(view, end.y + end.dy * t * end.length + end.dx * curl),
         ]);
       }
-      drawStrand(ctx, resample(points, 7, 0, 0), end.team, 5.5, 0);
+      drawStrand(ctx, resample(points, 7, 0, 0), end.team, 7, 0);
     }
     ctx.restore();
   }

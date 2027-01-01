@@ -100,7 +100,7 @@
   /** Both sweepers pulled up behind the stone, brooms held across. */
   function drawOnlookers(ctx, x, y, team) {
     for (const side of [-1, 1]) {
-      drawCurler(ctx, x - 92, y + side * 70, x - 58, y + side * 54, team);
+      drawCurler(ctx, x - 118, y + side * 88, x - 88, y + side * 62, team);
     }
   }
 

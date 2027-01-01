@@ -80,7 +80,7 @@
     contact.depth = depth;
     contact.t = near.t;
     const inward = -(stone.vx * nx + stone.vy * ny);
-    const force = Math.max(0, YARN.bowStiffness * depth + YARN.bowDamping * inward);
+    const force = Math.max(0, YARN.bowStiffness * depth + YARN.bowDamping * Math.min(0, inward));
     stone.vx += nx * force * dt;
     stone.vy += ny * force * dt;
     const share = force * YARN.anchorShare;

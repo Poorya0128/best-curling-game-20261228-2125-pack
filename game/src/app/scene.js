@@ -105,16 +105,20 @@
   function drawPlayfield(ctx, app) {
     const { view } = app;
     const world = shownWorld(app);
+    ctx.save();
+    YS.dramaCamera.applyDrama(ctx, view, app.drama);
     YS.backdrop.drawBackdrop(ctx, view, app.backdrop);
     YS.spectators.drawSpectators(ctx, view, app.time, app.cheer);
     YS.wearLayer.drawWear(ctx, view, app.wear);
     YS.trailLayer.drawTrail(ctx, view, app.trail, app.delivery ? 1 : 0.85);
     YS.yarnLayer.drawLint(ctx, view, app.lint);
     drawGuide(ctx, app);
-    YS.yarnLayer.drawYarns(ctx, view, world, app.time, app.twangs);
+    YS.yarnLayer.drawYarns(ctx, view, world, app.time, app.twangs, app.reveal ? 0.6 : 1);
     YS.stoneLayer.drawStones(ctx, view, world.stones);
     drawCurlers(ctx, app);
     YS.particles.drawParticles(ctx, view, app.particles);
+    YS.banners.drawShouts(ctx, view, app.banners);
+    ctx.restore();
     YS.snowfall.drawSnow(ctx, view, app.time);
   }
 
@@ -133,7 +137,7 @@
       drawHeader(ctx, app, actions);
       drawFooter(ctx, app, actions);
       if (app.tutorial) YS.tutorial.drawLesson(ctx, ui, app, actions);
-      YS.banners.drawBanners(ctx, view, app.banners);
+      YS.banners.drawHeadline(ctx, view, app.banners);
     }
     if (app.overlay === 'help') YS.menus.drawHelp(ctx, ui, view, actions.closeOverlay);
     if (app.overlay === 'pause') YS.menus.drawPause(ctx, ui, view, actions);

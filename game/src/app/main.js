@@ -19,6 +19,7 @@
       else app.twangs.set(key, left - dt);
     }
     YS.particles.updateParticles(app.particles, dt);
+    YS.dramaCamera.updateDrama(app.drama, dt);
     YS.banners.updateBanners(app.banners, dt);
     if (app.screen === 'match' && !app.overlay) {
       YS.controls.steerWithKeys(app, actions, dt);
@@ -34,6 +35,7 @@
     const canvas = document.getElementById('rink');
     const app = YS.state.createApp(canvas, Date.now() >>> 0);
     app.wear = YS.wearLayer.createWear();
+    app.drama = YS.dramaCamera.createDrama();
     fit(app);
     const actions = YS.controls.createActions(app);
     YS.controls.bindInput(app, actions);

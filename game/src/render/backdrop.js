@@ -10,8 +10,9 @@
 
   function buildBackdrop(view) {
     const width = (TO_X - FROM_X) * view.scale;
-    // Very long canvases are limited in area, so the backdrop caps its density.
-    const ratio = Math.min(view.ratio, 2, Math.sqrt(9e7 / (width * view.height)));
+    // A little denser than the screen so the drama camera stays sharp; very
+    // long canvases are limited in area, so the density is capped.
+    const ratio = Math.min(view.ratio * 1.2, 2, Math.sqrt(9e7 / (width * view.height)));
     const canvas = YS.felt.makeCanvas(width * ratio, view.height * ratio);
     const ctx = canvas.getContext('2d');
     ctx.scale(ratio, ratio);

@@ -87,7 +87,8 @@
     const world = app.delivery.world;
     const stone = deliveredStone(app);
     app.effort = stone.inPlay && YS.stones.speedOf(stone) > 0.05 ? sweepEffort(app, stone, dt) : 0;
-    app.clock += dt * (app.keys.has('KeyF') ? FAST_PACE : PACE);
+    const pace = app.keys.has('KeyF') ? FAST_PACE : PACE * YS.dramaCamera.timeScale(app.drama);
+    app.clock += dt * pace;
     let still = false;
     for (let i = 0; app.clock >= DT && !still; i++) {
       app.clock -= DT;
@@ -99,7 +100,8 @@
     }
     YS.throwEvents.reactToEvents(app);
     voiceTheSlide(app, stone, dt);
-    if (still) setPhase(app, 'settle');
+    // The cap only guards against a strand that never stops twitching.
+    if (still || world.time > 45) setPhase(app, 'settle');
   }
 
   function voiceTheSlide(app, stone, dt) {
