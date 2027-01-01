@@ -54,3 +54,36 @@ before use; anything the compactor does not expect keeps the readable file.
   byte-identical PNGs from both copies; a one-off syntax-tree comparison (espree and eslint-scope,
   not kept in the repository) finds each compact script equal to its source up to a consistent
   renaming of 3,369 local variables.
+
+## Fourth pass (overlaps, wool, polish)
+
+Backup tag first: `backup-v3` (0f713a0). Audit: 18 held HUD states (scoreboards from 1 to 9 ends
+and extra ends, reveals, banners, overlays, lessons, ladder, title) at 1280x800, then on nine
+window shapes from 1024x700 to 3440x1440, square and portrait, with enlarged crops of each edge.
+
+Overlaps found and fixed:
+- Scoreboard: the stones-left dots spilled out under the team bars, the hammer sat on the
+  name, the word HAMMER was inside the bar, and the board ran down over the upper rail. Now each
+  team bar is one line with a column for every piece, HAMMER is a header, the board stays above
+  the rail and clear of the title patch and buttons, and at most nine end columns show.
+- Bottom edge: the handle vanished while a stone ran and the gaps were uneven. The five pieces
+  now come from one width table with even gaps, and captions are clipped to their panels.
+- Shake and the drama zoom move only the ice, so the HUD no longer jumps with a hit.
+- Title: the title patch is sewn over the menu board (a sliver of hog line showed between them),
+  and the backdrop replay stops before a stone comes to rest behind the menu.
+- Full-time card: the end columns start after the longest name.
+- Tape slate: a sewn panel whose rows are spaced for every stone to be measured, hung where it
+  hides the fewest stones (a guard used to sit under its corner).
+- Computer's call: its words go below the mark when a shout is still rising above it (PEEL and
+  TIED! were printed on top of each other), the headline ribbon hangs there, or the rail is close.
+
+Wool: a deeper stockinette texture on bars, badges, ribbons and stone caps, and at 45% on every
+panel; two-tone cross-stitch letters with a glint; fuzz and loose fibres on the yarn; knitted
+cord caps on the stones; lashed rails.
+
+Checks: `tests/layout.test.js` (board, bar columns, bottom edge, call words, tape slate; each
+test seen failing against a deliberate break), 44 tests passing on Node 22 and 24 and on the
+compact copy; compact dossier text 159,530 bytes with no cut; 22 held frames byte-identical from
+both copies; every compact script equal to its source up to a consistent renaming of 3,506 local
+variables. Played with mouse and keyboard: Bobbin (1-2 after an extra end), Tuft (3-0) and Tuft
+again (2-1 after two extra ends, the first one blank); no page errors, 59-61 fps.

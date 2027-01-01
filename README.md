@@ -84,7 +84,7 @@ tape measure.
 | `game/src/ai/` | the computer skips, which try shots with the real physics |
 | `game/src/render/`, `ui/` | four venues, ice, stones, yarn, curlers; scoreboard, controls, ladder board |
 | `game/src/audio/`, `input/`, `app/` | synthesised sound, mouse and keys, turn flow and lessons |
-| `tests/` | headless physics, yarn, scissors, rules, ladder and skip tests; checks on the compact copy |
+| `tests/` | headless physics, yarn, scissors, rules, ladder and skip tests; HUD layout on nine window shapes; checks on the compact copy |
 | `tools/` | stages and captures the screenshots with the game's own code; the compactor |
 | `main.ts` | hands the game in: copies, compacts, writes the dossier |
 

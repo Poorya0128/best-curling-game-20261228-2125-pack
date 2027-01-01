@@ -46,15 +46,22 @@ so the two teams read at thumbnail size.
 
 ## Type
 
-A 5x7 cross-stitch alphabet drawn in code for the title, scoreboard and call-outs.
+A 5x7 cross-stitch alphabet drawn in code for the title, scoreboard and call-outs. Each cross
+is two threads: the under thread darker, the top thread in the letter's colour with a glint.
 Small captions use the system's rounded sans.
 
 ## Materials and light
 
 - Felt: fibre noise, cut edges, running stitch inset from the edge, soft drop shadow.
+- Knit: stockinette (rows of V-shaped loops, a shaded valley between columns) at full strength
+  on the team bars, the hammer and scissors badges, the ribbons and the stone caps, and at about
+  half strength on every panel, so the words sewn on a panel stay clear.
 - Ice: pebble grain, pale reflections of the surroundings, scratches that gather over an end.
-- Stones: speckled granite, felt cap in the team colour, handle that turns with the rotation.
-- Yarn: two-ply twist with its own shadow; frays when over-stretched.
+- Rails: walnut, lashed to the ice with cross-stitched bindings.
+- Stones: speckled granite, a knitted cord cap in the team colour, handle that turns with the
+  rotation.
+- Yarn: two-ply twist (a dark groove, a light ply) with its own shadow, a soft fuzz and loose
+  fibres of its own colour that stand out further as it stretches; frays when over-stretched.
 - Light: low warm sun from the upper left; shadows fall down and to the right. Each stone
   sits on a soft glow of its team colour, so it reads against any ice.
 
@@ -69,6 +76,18 @@ Small captions use the system's rounded sans.
 
 Each venue lights its house and lets the far ice fall into its own shade (cool teal at the fair,
 deep blue at the gala, warm brown under the lamp), with a vignette at the frame's corners.
+
+## HUD
+
+The HUD sits on the felt around the sheet and never on the ice. The scoreboard hangs between
+the title patch and the round buttons, above the upper rail. Each team has one bar: button,
+name, stones left, hammer and scissors, each in a column of its own, under a HAMMER header; up
+to nine end columns show, always including the end being played. The bottom edge holds the
+whole-sheet ribbon, the handle, the weight gauge (or the sweeping effort), the scissors and the
+turn card, with even gaps; the handle stays up while a stone runs, to show its curl. Shake and
+the drama zoom move only the ice. On the ice, the computer's call moves its words below the mark
+when a shout or the headline ribbon is in the way, and the tape slate hangs where it hides the
+fewest stones. `tests/layout.test.js` checks this on nine window shapes.
 
 ## Signature
 
