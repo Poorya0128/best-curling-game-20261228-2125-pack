@@ -25,6 +25,7 @@
 
   function playOne(app, skip, random) {
     const plan = YS.planner.chooseShot(app.match, skip, random);
+    YS.planner.applyCut(app.match, plan);
     const delivery = rules.startThrow(app.match, plan.shot);
     const brush = YS.planner.skipBrush(delivery.id, plan.intent, skip);
     const trail = YS.trailLayer.createTrail();

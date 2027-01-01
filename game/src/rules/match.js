@@ -21,7 +21,9 @@
       world: createWorld(),
       finished: false,
       winner: null,
-      stats: { snaps: 0, ties: 0, twangs: 0 },
+      // One pair of scissors each, for the whole match.
+      scissors: [1, 1],
+      stats: { snaps: 0, ties: 0, twangs: 0, cuts: 0 },
     };
   }
 

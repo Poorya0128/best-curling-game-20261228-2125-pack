@@ -14,6 +14,7 @@ function playEnd(first, second, seed) {
   while (!rules.isEndOver(match)) {
     const skip = crew[rules.teamToThrow(match)];
     const plan = planner.chooseShot(match, skip, rnd);
+    planner.applyCut(match, plan);
     const delivery = rules.startThrow(match, plan.shot);
     const events = world.runToRest(delivery.world, planner.skipBrush(delivery.id, plan.intent, skip));
     rules.completeThrow(match, delivery, events);

@@ -59,9 +59,33 @@
     };
   }
 
+  /** Looks for a strand whose cutting opens a clearly better throw. */
+  function* weighScissors(match, skip, best) {
+    const team = teamToThrow(match);
+    if (!skip.cutMargin || !YS.scissors.hasScissors(match, team)) return null;
+    // Scissors saved past the last end are worth nothing.
+    const margin = match.end >= match.ends ? skip.cutMargin * 0.4 : skip.cutMargin;
+    let choice = null;
+    for (const yarn of match.world.yarns.filter((strand) => strand.team !== team).slice(0, 3)) {
+      const copy = Object.assign({}, match);
+      const key = YS.scissors.keyOf(yarn);
+      YS.scissors.cut(copy, key);
+      for (const intent of replies(copy)) {
+        for (const handle of [1, -1]) {
+          const shot = aimIntent(intent, handle);
+          const value = tryShot(copy, shot, skip.yarnLove);
+          yield 1;
+          if (value > best + margin && (!choice || value > choice.value)) choice = { cut: key, shot, intent, value };
+        }
+      }
+    }
+    return choice;
+  }
+
   /**
    * Generator so the game can spread the thinking over several frames. Yields
-   * after each simulation and returns { shot, intent }.
+   * after each simulation and returns { shot, intent, cut }, where cut is the
+   * key of a strand to snip before throwing, or null.
    */
   function* planShot(match, skip, random) {
     const team = teamToThrow(match);
@@ -101,10 +125,16 @@
       scored.splice(0, best.length, ...best.sort((a, b) => b.deep - a.deep));
     }
 
-    const choice = scored[Math.floor(random.next() * Math.min(skip.pickFrom, scored.length))];
+    const snip = yield* weighScissors(match, skip, Math.max(...scored.map((entry) => entry.value)));
+    const choice = snip || scored[Math.floor(random.next() * Math.min(skip.pickFrom, scored.length))];
     const error = isHit(choice.intent) ? 0.5 : 1;
     const shot = perturb(choice.shot, random, skip.lineError, skip.weightError * error);
-    return { shot, intent: choice.intent };
+    return { shot, intent: choice.intent, cut: snip ? snip.cut : null };
+  }
+
+  /** Makes the cut a plan calls for, if any. Call before starting its throw. */
+  function applyCut(match, plan) {
+    return plan.cut ? YS.scissors.cut(match, plan.cut) : null;
   }
 
   function chooseShot(match, skip, random) {
@@ -140,5 +170,5 @@
     };
   }
 
-  YS.planner = Object.freeze({ planShot, chooseShot, wantsSweep, skipBrush });
+  YS.planner = Object.freeze({ planShot, chooseShot, applyCut, wantsSweep, skipBrush });
 })((globalThis.YS = globalThis.YS || {}));
