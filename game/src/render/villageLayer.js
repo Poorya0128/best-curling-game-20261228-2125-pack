@@ -7,7 +7,7 @@
   const { PALETTE, patch, polygon, circle, roundedRect, stitches, button } = YS.felt;
 
   const STAND = Object.freeze({ from: 3.08, to: 4.42, rows: Object.freeze([3.46, 4.04]) });
-  const STAND_CLOTH = Object.freeze({ meadow: '#6fa8a0', fair: '#5b3a4e', moonlit: '#2a1c4d' });
+  const STAND_CLOTH = Object.freeze({ meadow: '#6fa8a0', fair: '#5b3a4e', moonlit: '#2a1c4d', sewing: '#6b3f2a' });
 
   function paintGround(ctx, map, venue, random) {
     ctx.fillStyle = venue.ground;
@@ -235,14 +235,14 @@
     }
   }
 
-  const DRIFT = Object.freeze({ meadow: '#ffffff', fair: '#e9e6da', moonlit: '#aebbe0' });
+  const DRIFT = Object.freeze({ meadow: '#ffffff', fair: '#e9e6da', moonlit: '#aebbe0', sewing: '#f3ead8' });
 
   function paintVillage(ctx, map, venue) {
     const random = YS.random.createRandom(23);
     const top = map.py(-SHEET.halfWidth);
     const bottom = map.py(SHEET.halfWidth);
-    const scenery = { meadow: YS.meadowScenery, moonlit: YS.nightScenery }[venue.id] || { street: fairStreet, foreground: fairForeground };
-    paintGround(ctx, map, venue, random);
+    const scenery = { meadow: YS.meadowScenery, moonlit: YS.nightScenery, sewing: YS.sewingScenery }[venue.id] || { street: fairStreet, foreground: fairForeground };
+    (scenery.ground || paintGround)(ctx, map, venue, random);
     scenery.street(ctx, map, random);
     paintDrift(ctx, map, top - 17, -1, DRIFT[venue.id], random);
     if (venue.id !== 'moonlit') paintBunting(ctx, map, 6);

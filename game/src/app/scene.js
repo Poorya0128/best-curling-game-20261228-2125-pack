@@ -6,7 +6,7 @@
   const { TEAMS, STONE } = YS.config;
   const { shownWorld, isComputerTurn } = YS.state;
   const camera = YS.camera;
-  const { panel, caption, feltButton } = YS.widgets;
+  const { panel, caption } = YS.widgets;
 
   function drawCurlers(ctx, app) {
     const { view } = app;
@@ -46,6 +46,7 @@
     // The lessons show more of the path than a match does.
     const guide = YS.aimLayer.guidePath(app.match.world, shot, app.tutorial ? 0.85 : 0.6);
     YS.aimLayer.drawGuide(ctx, app.view, guide, team, app.time);
+    if (app.phase === 'cpuAim' && app.plan) YS.aimLayer.drawCall(ctx, app.view, app.plan.intent, team, app.time);
     const stone = { x: camera.screenX(app.view, YS.config.SHEET.releaseX), y: camera.screenY(app.view, 0) };
     if (stone.x > -40) {
       YS.stoneLayer.drawStoneAt(ctx, stone.x, stone.y, STONE.radius * app.view.scale, team, 0, app.view.ratio);
@@ -55,24 +56,20 @@
   function drawHeader(ctx, app, actions) {
     const { view, ui } = app;
     const venue = YS.venues.venueFor(app);
-    panel(ctx, 10, 6, 248, 86, venue.hud);
-    YS.stitchFont.write(ctx, 'YARNSPIEL', 134, 16, 3.8, '#f6f0e2', { align: 'center' });
+    panel(ctx, 8, 6, 240, 80, venue.hud);
+    YS.stitchFont.write(ctx, 'YARNSPIEL', 128, 14, 3.6, '#f6f0e2', { align: 'center' });
     const opponent = app.tutorial ? 'learning the yarn' : app.options.mode === 'cpu' ? `you vs ${YS.skips.skipById(app.options.skip).name}` : 'two players';
-    caption(ctx, opponent, 134, 56, { size: 17, weight: 700, align: 'center', color: '#ffe08a' });
-    caption(ctx, app.ladderRung === null ? venue.name : YS.ladder.RUNGS[app.ladderRung].title, 134, 76, { size: 14, align: 'center', color: '#cfe3e0' });
-    const buttons = [
-      ['MENU', actions.pause],
-      ['HELP', actions.help],
-      [app.synth.muted ? 'MUTED' : 'SOUND', actions.mute],
-    ];
-    buttons.forEach(([label, action], index) => {
-      feltButton(ctx, ui, view.width - 112, 10 + index * 40, 102, 33, label, action, { cell: 2.6 });
-    });
+    caption(ctx, opponent, 128, 52, { size: 17, weight: 700, align: 'center', color: '#ffe08a' });
+    caption(ctx, app.ladderRung === null ? venue.name : YS.ladder.RUNGS[app.ladderRung].title, 128, 71, { size: 14, align: 'center', color: '#cfe3e0' });
+    const { iconButton } = YS.widgets;
+    iconButton(ctx, ui, view.width - 126, 28, 19, 'menu', actions.pause);
+    iconButton(ctx, ui, view.width - 80, 28, 19, 'help', actions.help);
+    iconButton(ctx, ui, view.width - 34, 28, 19, 'sound', actions.mute, app.synth.muted);
   }
 
   function drawFooter(ctx, app, actions) {
     const { view, ui } = app;
-    const bottom = view.height - 90;
+    const bottom = view.height - 80;
     const { controlsPanel } = YS;
     YS.minimap.drawMinimap(ctx, view, 10, bottom, 230, shownWorld(app));
     const gaugeX = view.width / 2 - 256;
@@ -88,7 +85,7 @@
       controlsPanel.drawGauge(ctx, ui, gaugeX, bottom, app.aim.gauge, YS.match.teamToThrow(app.match), shut ? idle : actions);
       controlsPanel.drawHandle(ctx, ui, gaugeX - 132, bottom, app.aim.handle, computer ? idle : actions);
     }
-    if (!app.tutorial) {
+    if (!app.tutorial || YS.tutorial.allowsScissors(app)) {
       const team = app.delivery ? app.delivery.team : YS.match.isEndOver(app.match) ? app.match.hammer : YS.match.teamToThrow(app.match);
       const usable = YS.snipping.canArm(app);
       controlsPanel.drawScissors(ctx, ui, gaugeX + 390, bottom, YS.scissors.hasScissors(app.match, team), Boolean(app.cutting), usable, actions);
@@ -103,7 +100,8 @@
     let title = `${TEAMS[team].name} ${number}/${match.stonesPerTeam}`;
     let hint = ['Click the ice to throw', 'Friends resting close are tied'];
     const name = computer ? YS.skips.skipById(app.options.skip).name : '';
-    if (computer) hint = [app.phase === 'think' ? `${name} is reading...` : app.phase === 'cpuCut' ? `${name} cuts a strand!` : `${name} throws`, 'Hold F to fast-forward'];
+    const call = app.plan && app.phase !== 'think' ? `${name} calls ${YS.candidates.callOf(app.plan.intent)}` : `${name} throws`;
+    if (computer) hint = [app.phase === 'think' ? `${name} is reading...` : app.phase === 'cpuCut' ? `${name} cuts a strand!` : call, 'Hold F to fast-forward'];
     else if (app.cutting) hint = ['Click a strand to cut it', 'C or right click: keep them'];
     else if (app.phase === 'slide' || app.phase === 'pan') hint = ['Scrub the mouse to sweep', 'Hold F to fast-forward'];
     else if (match.end >= match.ends && YS.match.stonesLeft(match, team) === 1) hint = [team === match.hammer ? 'Last stone of the game!' : 'Your last stone', 'Make it count'];
@@ -140,6 +138,7 @@
     YS.lighting.drawOverlight(ctx, view, venue, app.time);
     YS.wearLayer.drawWear(ctx, view, app.wear);
     YS.trailLayer.drawTrail(ctx, view, app.trail, app.delivery ? 1 : 0.85);
+    YS.trailLayer.drawGhost(ctx, view, app.ghost, YS.turns.deliveredStone(app));
     YS.yarnLayer.drawLint(ctx, view, app.lint);
     drawGuide(ctx, app);
     // Under the yarn, so the stretched strand stays on top of the burst.
@@ -152,6 +151,7 @@
     YS.banners.drawShouts(ctx, view, app.banners);
     ctx.restore();
     YS.snowfall.drawSnow(ctx, view, app.time, venue.snow, venue.flakes);
+    YS.lighting.drawVignette(ctx, view, venue);
   }
 
   function drawFrame(app, actions) {

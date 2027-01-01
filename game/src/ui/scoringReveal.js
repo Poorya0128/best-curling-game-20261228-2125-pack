@@ -85,7 +85,7 @@
     if (laid) drawTally(ctx, view, result, laid);
     if (age < revealDuration(result)) return;
     const color = result.team === null ? '#3e6f9e' : TEAMS[result.team].dark;
-    YS.banners.drawRibbon(ctx, verdict(result, match, names), view.width / 2, view.midY - 230, 4.4, color);
+    YS.banners.drawRibbon(ctx, verdict(result, match, names), view.width / 2, view.midY - 254, 4.4, color);
     const label = match.finished ? 'FINAL SCORE' : 'NEXT END';
     feltButton(ctx, ui, view.width / 2 - 120, view.midY + 196, 240, 52, label, onContinue);
   }

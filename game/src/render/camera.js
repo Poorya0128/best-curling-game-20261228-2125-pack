@@ -6,12 +6,13 @@
   const { SHEET } = YS.config;
   const { clamp } = YS.geometry;
 
-  const SCALE = 108;
-  // The resting camera leaves room past the back line for the grandstand.
-  const HOUSE_X = -1.8;
+  // Close enough that the house and stones read at thumbnail size, far enough
+  // that the guard zone and the grandstand beyond the back line stay in view.
+  const SCALE = 120;
+  const HOUSE_X = -1.65;
 
   function createView() {
-    return { width: 1280, height: 800, zoom: 1, ratio: 1, scale: SCALE, midY: 410, camX: HOUSE_X };
+    return { width: 1280, height: 800, zoom: 1, ratio: 1, scale: SCALE, midY: 412, camX: HOUSE_X };
   }
 
   function resizeView(view, cssWidth, cssHeight, pixelRatio) {
@@ -19,7 +20,7 @@
     view.width = cssWidth / view.zoom;
     view.height = cssHeight / view.zoom;
     view.ratio = Math.min(2, view.zoom * pixelRatio);
-    view.midY = view.height / 2 + 10;
+    view.midY = view.height / 2 + 12;
   }
 
   const screenX = (view, x) => (x - view.camX) * view.scale + view.width / 2;

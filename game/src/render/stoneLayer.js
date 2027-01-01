@@ -66,6 +66,18 @@
     };
   }
 
+  /** A soft halo of the team's colour, so whose stone it is reads from far away. */
+  function paintGlow(team) {
+    return (ctx, r) => {
+      const halo = ctx.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 1.3);
+      halo.addColorStop(0, `${TEAMS[team].color}88`);
+      halo.addColorStop(1, `${TEAMS[team].color}00`);
+      ctx.fillStyle = halo;
+      circle(ctx, 0, 0, r * 1.3);
+      ctx.fill();
+    };
+  }
+
   function drawShadow(ctx, x, y, r) {
     const shade = ctx.createRadialGradient(x + r * 0.28, y + r * 0.42, r * 0.5, x + r * 0.28, y + r * 0.42, r * 1.3);
     shade.addColorStop(0, 'rgba(12,38,58,0.48)');
@@ -76,6 +88,8 @@
   }
 
   function drawStoneAt(ctx, x, y, radius, team, angle, ratio) {
+    const glow = sprite(`glow${team}`, radius, ratio, paintGlow(team));
+    ctx.drawImage(glow.canvas, x - glow.size / 2, y - glow.size / 2, glow.size, glow.size);
     drawShadow(ctx, x, y, radius);
     const body = sprite('body', radius, ratio, paintBody);
     ctx.drawImage(body.canvas, x - body.size / 2, y - body.size / 2, body.size, body.size);

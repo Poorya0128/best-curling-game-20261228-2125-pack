@@ -31,6 +31,8 @@
       thinking: null,
       plan: null,
       trail: YS.trailLayer.createTrail(),
+      // The unswept path of the throw, once its brooms start.
+      ghost: null,
       wear: null,
       lint: [],
       particles: YS.particles.createParticles(),

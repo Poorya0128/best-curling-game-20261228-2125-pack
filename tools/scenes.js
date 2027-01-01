@@ -32,10 +32,12 @@
     app.events = [];
     app.eventCursor = 0;
     app.trail = YS.trailLayer.createTrail();
+    app.ghost = null;
     const stone = delivery.world.stones.find((item) => item.id === delivery.id);
     for (let i = 0; i < 6000; i++) {
       const brushing = shot.sweepFrom !== undefined && stone.x > shot.sweepFrom && !stone.touched && !stone.touchedYarn;
       stone.sweep = brushing && stone.inPlay ? 1 : 0;
+      if (stone.inPlay) YS.sweepGhost.watchSweep(app, stone);
       YS.world.step(delivery.world, app.events);
       if (stone.inPlay) YS.trailLayer.extendTrail(app.trail, stone);
       if (i % 3 === 0) YS.wearLayer.markWear(app.wear, delivery.world.stones);
@@ -46,7 +48,8 @@
   }
 
   function settle(app, shot) {
-    runThrow(app, shot);
+    const stone = runThrow(app, shot);
+    YS.sweepGhost.settleGhost(app, stone);
     rules.completeThrow(app.match, app.delivery, app.events);
     app.delivery = null;
   }
@@ -100,11 +103,15 @@
       app.impact.shake = 0;
       app.drama.zoom = YS.dramaCamera.ZOOM;
     },
-    // Sweeping under the moon at Dame Purl's rink.
+    // Sweeping under the moon at Dame Purl's rink: held just after the swept
+    // stone has carried past the spot where it would have died unswept.
     night(app) {
       app.options.skip = 'purl';
       YS.showcase.replayMatch(app, 10, 21, { skip: 'bobbin', stones: 6 });
-      holdThrow(app, draw(-1.2, 0.9, -1, -18), (stone) => stone.x > -4.6);
+      holdThrow(app, draw(-2.6, -1.1, -1, -20), (stone) => {
+        const ghost = app.ghost;
+        return Boolean(ghost) && stone.x > ghost.points[ghost.points.length - 1].x + 0.9;
+      });
     },
     // Four counters measured at Tuft's meadow.
     four(app) {
@@ -115,13 +122,15 @@
       while (app.match.throwIndex < rules.throwsPerEnd(app.match) - 1) YS.showcase.playOne(app, skip, random);
       // Cherry's last stone, swept all the way in.
       settle(app, draw(-1, 0.2, 1, -29));
+      app.banners.shouts = [];
       app.reveal = { result: YS.scoring.scoreEnd(app.match.world.stones), age: 30, applied: true };
       rules.completeEnd(app.match);
       YS.state.setPhase(app, 'reveal');
     },
-    // Last stone of the last end: one down, Marigold lying shot.
+    // Two players at the sewing table, last stone of the last end: one down,
+    // Marigold lying shot.
     final(app) {
-      app.options.skip = 'bobbin';
+      app.options.mode = 'duo';
       YS.showcase.replayMatch(app, 9, 46, { skip: 'bobbin', stones: 6 });
       // Marigold's swept takeout leaves them lying shot.
       const takeout = YS.solver.solveHit(-0.5055, -0.1788, 1, weights.speedForStop(weights.stopForGauge(0.8)));
@@ -145,6 +154,7 @@
     app.reveal = null;
     app.options.mode = 'cpu';
     app.random = YS.random.createRandom(8);
+    app.ghost = null;
     app.particles = YS.particles.createParticles();
     app.drama = YS.dramaCamera.createDrama();
     app.impact = YS.impact.createImpact();

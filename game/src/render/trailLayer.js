@@ -101,5 +101,45 @@
     ctx.restore();
   }
 
-  YS.trailLayer = Object.freeze({ createTrail, extendTrail, drawTrail });
+  /**
+   * The unswept path beside the real one: dashed, as far as the real stone has
+   * got, with a hollow stone where it would have stopped once the real one has
+   * carried past that spot or come to rest.
+   */
+  function drawGhost(ctx, view, ghost, stone) {
+    // After a hit the two paths no longer compare, so the ghost goes.
+    if (!ghost || (ghost.done && ghost.stopX !== Infinity)) return;
+    const { screenX, screenY } = YS.camera;
+    const reach = ghost.done ? ghost.stopX : Math.min(ghost.stopX, stone ? stone.x : -Infinity);
+    const points = ghost.points.filter((point) => point.x <= reach).map((point) => [screenX(view, point.x), screenY(view, point.y)]);
+    if (points.length < 2) return;
+    const { light, dark } = YS.config.TEAMS[ghost.team];
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.setLineDash([10, 9]);
+    for (const [width, color] of [[7, 'rgba(27,34,51,0.55)'], [3.5, light]]) {
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      points.forEach(([x, y], index) => (index ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.stroke();
+    }
+    const end = ghost.points[ghost.points.length - 1];
+    const passed = ghost.done || (stone && stone.x > end.x + 0.3);
+    if (passed && ghost.stopX === Infinity && points.length === ghost.points.length) {
+      const [x, y] = points[points.length - 1];
+      for (const [width, color] of [[6, dark], [2.5, light]]) {
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        YS.felt.circle(ctx, x, y, YS.config.STONE.radius * view.scale);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      YS.stitchFont.write(ctx, 'NO BROOMS', x, y + 27, 2.2, light, { align: 'center', shadow: '#1b2233' });
+    }
+    ctx.restore();
+  }
+
+  YS.trailLayer = Object.freeze({
+    drawGhost, createTrail, extendTrail, drawTrail });
 })((globalThis.YS = globalThis.YS || {}));

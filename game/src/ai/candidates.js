@@ -75,5 +75,9 @@
 
   const isHit = (intent) => intent.kind in HIT_GAUGES;
 
-  YS.candidates = Object.freeze({ listIntents, aimIntent, isHit });
+  /** What a skip shouts down the ice for each kind of shot. */
+  const CALLS = { draw: 'DRAW', guard: 'GUARD', tie: 'TIE ON', freeze: 'FREEZE', raise: 'RAISE', takeout: 'TAKEOUT', peel: 'PEEL' };
+  const callOf = (intent) => CALLS[intent.kind];
+
+  YS.candidates = Object.freeze({ listIntents, aimIntent, isHit, callOf });
 })((globalThis.YS = globalThis.YS || {}));

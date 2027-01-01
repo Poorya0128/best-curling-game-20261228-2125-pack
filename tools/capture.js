@@ -1,5 +1,6 @@
-// Takes the four screenshots with Playwright: opens the game from disk, injects
-// tools/scenes.js, stages each moment with the game's own code and saves a JPEG.
+// Takes the four screenshots with Playwright, one per venue: opens the game from
+// disk, injects tools/scenes.js, stages each moment with the game's own code and
+// saves a JPEG.
 //
 //   const capture = require('./tools/capture.js');
 //   await capture(page, '/absolute/path/to/this/repository');

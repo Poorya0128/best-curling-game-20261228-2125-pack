@@ -1,5 +1,6 @@
-// The light of each venue: morning sun at the meadow; at the moonlit rink,
-// pools of firelight and a moon path on the ice, with live flames above them.
+// The light of each venue: the house is lit and the far ice falls into shade;
+// morning sun at the meadow, a lamp over the sewing table, and at the moonlit
+// rink pools of firelight and a moon path, with live flames above them.
 (function (YS) {
   'use strict';
 
@@ -43,6 +44,32 @@
     ctx.restore();
   }
 
+  /** The venue's light on the house, painted once into the backdrop. */
+  function paintStage(ctx, map, venue) {
+    const { shade, dim, glow: warm } = venue.stage;
+    const x = map.px(SHEET.teeX);
+    const y = map.py(0);
+    const dark = ctx.createRadialGradient(x, y, 2.4 * map.s, x, y, 9 * map.s);
+    dark.addColorStop(0, `rgba(${shade},0)`);
+    dark.addColorStop(1, `rgba(${shade},${dim})`);
+    ctx.fillStyle = dark;
+    ctx.fillRect(0, 0, map.width, map.height);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    glow(ctx, x - 0.5 * map.s, y - 0.4 * map.s, 3.6 * map.s, warm);
+    ctx.restore();
+  }
+
+  /** Darkens the corners of the frame so the eye settles on the ice. */
+  function drawVignette(ctx, view, venue) {
+    const reach = Math.hypot(view.width, view.height) / 2;
+    const shadow = ctx.createRadialGradient(view.width / 2, view.midY, reach * 0.5, view.width / 2, view.midY, reach);
+    shadow.addColorStop(0, `rgba(${venue.stage.shade},0)`);
+    shadow.addColorStop(1, `rgba(${venue.stage.shade},${venue.stage.vignette})`);
+    ctx.fillStyle = shadow;
+    ctx.fillRect(0, 0, view.width, view.height);
+  }
+
   /** Flames and the morning's warmth, drawn over the scenery. */
   function drawOverlight(ctx, view, venue, time) {
     if (venue.light) {
@@ -61,5 +88,5 @@
     }
   }
 
-  YS.lighting = Object.freeze({ paintPools, drawOverlight });
+  YS.lighting = Object.freeze({ paintPools, paintStage, drawVignette, drawOverlight });
 })((globalThis.YS = globalThis.YS || {}));

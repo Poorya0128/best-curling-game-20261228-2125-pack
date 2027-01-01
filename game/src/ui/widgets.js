@@ -58,5 +58,42 @@
     region(ui, x, y - 2, width, height + 4, action);
   }
 
-  YS.widgets = Object.freeze({ createUi, beginUi, hitAt, region, panel, caption, feltButton });
+  const ICONS = {
+    menu(ctx, x, y) {
+      for (const dy of [-6, 0, 6]) YS.felt.stitches(ctx, [[x - 8, y + dy], [x + 8, y + dy]], PALETTE.snow, 3, []);
+    },
+    help(ctx, x, y) {
+      YS.stitchFont.write(ctx, '?', x, y - 8, 2.4, PALETTE.snow, { align: 'center', shadow: null });
+    },
+    sound(ctx, x, y, muted) {
+      YS.felt.polygon(ctx, [[x - 9, y - 4], [x - 4, y - 4], [x + 2, y - 9], [x + 2, y + 9], [x - 4, y + 4], [x - 9, y + 4]]);
+      ctx.fillStyle = PALETTE.snow;
+      ctx.fill();
+      if (muted) {
+        YS.felt.stitches(ctx, [[x + 5, y - 5], [x + 11, y + 5]], '#ff9d94', 2.5, []);
+        YS.felt.stitches(ctx, [[x + 11, y - 5], [x + 5, y + 5]], '#ff9d94', 2.5, []);
+        return;
+      }
+      ctx.strokeStyle = PALETTE.snow;
+      ctx.lineWidth = 2;
+      for (const radius of [6, 10]) {
+        ctx.beginPath();
+        ctx.arc(x + 2, y, radius, -0.8, 0.8);
+        ctx.stroke();
+      }
+    },
+  };
+
+  /** A round felt button with a sewn picture instead of a word. */
+  function iconButton(ctx, ui, x, y, radius, icon, action, muted = false) {
+    const hover = Math.hypot(ui.pointerX - x, ui.pointerY - y) <= radius;
+    patch(ctx, (c) => YS.felt.circle(c, x, y, radius), PALETTE.walnut, {
+      shadow: hover ? 6 : 4,
+      stitch: hover ? '#ffe08a' : 'rgba(246,240,226,0.55)',
+    });
+    ICONS[icon](ctx, x, y, muted);
+    region(ui, x - radius, y - radius, radius * 2, radius * 2, action);
+  }
+
+  YS.widgets = Object.freeze({ createUi, beginUi, hitAt, region, panel, caption, feltButton, iconButton });
 })((globalThis.YS = globalThis.YS || {}));

@@ -95,7 +95,7 @@
   }
 
   /** True when the pointer is over the ice rather than the board or the controls. */
-  const isOverIce = (app, y) => y > app.view.midY - 278 && y < app.view.midY + 278;
+  const isOverIce = (app, y) => y > app.view.midY - 290 && y < app.view.midY + 290;
 
   function bindInput(app, actions) {
     const { camera, widgets } = YS;

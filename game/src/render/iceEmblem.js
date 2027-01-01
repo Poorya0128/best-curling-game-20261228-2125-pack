@@ -1,5 +1,6 @@
 // Each venue's crest frozen under the ice in cross-stitch, the way clubs set
-// their badge into a sheet: Tuft's daisy, Bobbin's star, Dame Purl's crown.
+// their badge into a sheet: Tuft's daisy, Bobbin's star, Dame Purl's crown and
+// the sewing table's four-hole button.
 (function (YS) {
   'use strict';
 
@@ -31,6 +32,16 @@
       const petal = Math.abs(Math.cos(4 * Math.atan2(row, column)));
       if (radius <= 3.5 + 6 * petal ** 0.5) return radius > 6.5 ? '#e0608a' : '#f08aa8';
       return ring(column, row, Math.abs(column), Math.abs(row), '#e8930c', '#3f9c6a');
+    },
+    button(column, row) {
+      const radius = Math.hypot(column, row);
+      const hole = [-3, 3].some((hx) => [-3, 3].some((hy) => Math.hypot(column - hx, row - hy) <= 1.2));
+      if (hole) return null;
+      // Red thread crossing between the holes.
+      if (Math.abs(column) === Math.abs(row) && Math.abs(column) <= 3) return '#b4313c';
+      if (radius <= 6.6) return '#3e6f9e';
+      if (radius <= 8.2) return '#2b5287';
+      return ring(column, row, Math.abs(column), Math.abs(row), '#a8743f', '#2e6b52');
     },
     crown(column, row) {
       const x = Math.abs(column);

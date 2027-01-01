@@ -84,7 +84,7 @@
     if (!big) return;
     const pop = Math.min(1, big.age * 7);
     ctx.save();
-    ctx.translate(view.width / 2, view.midY - 232);
+    ctx.translate(view.width / 2, view.midY - 254);
     ctx.scale(0.6 + pop * 0.4, 0.6 + pop * 0.4);
     ctx.globalAlpha = Math.min(1, (big.life - big.age) * 3);
     drawRibbon(ctx, big.text, 0, 0, 5, big.color);

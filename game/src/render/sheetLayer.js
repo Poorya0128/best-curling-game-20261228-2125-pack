@@ -43,6 +43,7 @@
     ring(SHEET.ringEight, venue.rings.middle);
     ring(SHEET.ringFour, venue.rings.inner);
     ring(SHEET.buttonRadius, venue.rings.button);
+    if (venue.hoop) paintHoop(ctx, map, x, y);
     // The paint is felt: fibres show through it.
     ctx.save();
     circle(ctx, x, y, SHEET.houseRadius * map.s);
@@ -60,6 +61,23 @@
       ctx.stroke();
     }
     ctx.restore();
+  }
+
+  /** The sewing table's house is stretched in a wooden embroidery hoop. */
+  function paintHoop(ctx, map, x, y) {
+    const radius = (SHEET.houseRadius + 0.05) * map.s;
+    ctx.save();
+    ctx.lineWidth = 0.11 * map.s;
+    ctx.strokeStyle = '#9a6a3a';
+    circle(ctx, x, y, radius);
+    ctx.stroke();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(255,228,186,0.75)';
+    circle(ctx, x, y, radius - 0.03 * map.s);
+    ctx.stroke();
+    ctx.restore();
+    patch(ctx, (c) => roundedRect(c, x - 16, y - radius - 17, 32, 22, 6), '#c9a441', { shadow: 3, stitch: 'rgba(255,255,255,0.6)', stitchWidth: 1 });
+    button(ctx, x, y - radius - 6, 5.5, '#8a6a2a');
   }
 
   function paintLines(ctx, map, venue) {

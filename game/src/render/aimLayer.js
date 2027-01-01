@@ -70,5 +70,33 @@
     ctx.restore();
   }
 
-  YS.aimLayer = Object.freeze({ guidePath, drawGuide });
+  /** The computer skip's call: a ring where it wants the stone, or sights on its target. */
+  function drawCall(ctx, view, intent, team, time) {
+    const { screenX, screenY } = YS.camera;
+    const x = screenX(view, intent.x);
+    const y = screenY(view, intent.y);
+    const radius = YS.config.STONE.radius * view.scale * 1.5;
+    const { light } = YS.config.TEAMS[team];
+    ctx.save();
+    ctx.lineDashOffset = -time * 20;
+    ctx.setLineDash([7, 6]);
+    for (const [width, color] of [[6, '#1b2233'], [3, light]]) {
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
+      YS.felt.circle(ctx, x, y, radius);
+      ctx.stroke();
+      if (YS.candidates.isHit(intent)) {
+        ctx.beginPath();
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          ctx.moveTo(x + dx * radius * 0.6, y + dy * radius * 0.6);
+          ctx.lineTo(x + dx * radius * 1.35, y + dy * radius * 1.35);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+    YS.stitchFont.write(ctx, YS.candidates.callOf(intent), x, y - radius - 30, 2.8, light, { align: 'center', shadow: '#1b2233' });
+  }
+
+  YS.aimLayer = Object.freeze({ guidePath, drawGuide, drawCall });
 })((globalThis.YS = globalThis.YS || {}));

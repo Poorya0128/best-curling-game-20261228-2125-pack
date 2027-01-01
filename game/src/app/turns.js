@@ -48,6 +48,7 @@
 
   function startEnd(app) {
     app.trail = YS.trailLayer.createTrail();
+    app.ghost = null;
     app.lint = [];
     app.reveal = null;
     YS.wearLayer.clearWear(app.wear);
@@ -78,6 +79,7 @@
     app.eventCursor = 0;
     app.trail = YS.trailLayer.createTrail();
     app.trail.team = app.delivery.team;
+    app.ghost = null;
     app.clock = 0;
     YS.effects.thud(app.synth);
     setPhase(app, 'pan');
@@ -112,6 +114,7 @@
     for (let i = 0; app.clock >= DT && !still; i++) {
       app.clock -= DT;
       stone.sweep = stone.inPlay ? app.effort : 0;
+      if (stone.inPlay) YS.sweepGhost.watchSweep(app, stone);
       YS.world.step(world, app.events);
       if (stone.inPlay) YS.trailLayer.extendTrail(app.trail, stone);
       if (i % 3 === 0) YS.wearLayer.markWear(app.wear, world.stones);
@@ -154,6 +157,7 @@
   /** The stones have stopped: rule on them, tie new yarn, move on. */
   function finishThrow(app) {
     const stone = deliveredStone(app);
+    YS.sweepGhost.settleGhost(app, stone);
     const ruling = rules.completeThrow(app.match, app.delivery, app.events);
     YS.throwEvents.reactToEvents(app);
     app.delivery = null;

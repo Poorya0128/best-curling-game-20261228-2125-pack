@@ -27,6 +27,7 @@
     YS.villageLayer.paintVillage(ctx, map, venue);
     YS.sheetLayer.paintSheet(ctx, map, venue);
     YS.lighting.paintPools(ctx, map, venue);
+    YS.lighting.paintStage(ctx, map, venue);
     return { canvas, ratio, venue: venue.id };
   }
 

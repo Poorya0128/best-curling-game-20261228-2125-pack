@@ -6,7 +6,12 @@
   const { setPhase, isComputerTurn } = YS.state;
 
   const canArm = (app) =>
-    app.screen === 'match' && app.phase === 'aim' && !app.overlay && !app.tutorial && !isComputerTurn(app) && YS.scissors.canCut(app.match);
+    app.screen === 'match' &&
+    app.phase === 'aim' &&
+    !app.overlay &&
+    (!app.tutorial || YS.tutorial.allowsScissors(app)) &&
+    !isComputerTurn(app) &&
+    YS.scissors.canCut(app.match);
 
   function toggle(app) {
     if (app.cutting) {

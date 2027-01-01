@@ -1,6 +1,6 @@
 // Felt folk along both rails who bob as they watch and jump at a good shot.
 // Children in earflaps at the meadow, bobble hats at the fair, top hats and
-// pennants at the moonlit gala.
+// pennants at the moonlit gala, and the sewing circle in buns and spectacles.
 (function (YS) {
   'use strict';
 
@@ -37,6 +37,20 @@
         c.closePath();
       }, hat, { shadow: 2, stitch: 'rgba(255,255,255,0.8)', stitchWidth: 1 });
       patch(ctx, (c) => circle(c, cx, 7, 6.5), PALETTE.snow, { shadow: 2 });
+    },
+    bun(ctx, cx, hat) {
+      patch(ctx, (c) => {
+        c.beginPath();
+        c.arc(cx, 21, 11.5, Math.PI, 0);
+        c.closePath();
+      }, hat, { shadow: 2 });
+      patch(ctx, (c) => circle(c, cx, 7, 6.5), hat, { shadow: 2, stitch: 'rgba(255,255,255,0.5)', stitchWidth: 1 });
+      ctx.strokeStyle = PALETTE.ink;
+      ctx.lineWidth = 1.5;
+      for (const side of [-4, 4]) {
+        circle(ctx, cx + side, 22, 3.6);
+        ctx.stroke();
+      }
     },
     gala(ctx, cx, hat) {
       patch(ctx, (c) => roundedRect(c, cx - 8, -1, 16, 16, 2), hat, { shadow: 3, stitch: 'rgba(205,190,255,0.6)', stitchWidth: 1 });

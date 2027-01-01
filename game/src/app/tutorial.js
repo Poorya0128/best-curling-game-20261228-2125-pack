@@ -1,4 +1,4 @@
-// Four short lessons on real ice: draw, sweep, bounce off yarn, snap it.
+// Five short lessons on real ice: draw, sweep, bounce off yarn, snap it, snip it.
 (function (YS) {
   'use strict';
 
@@ -6,10 +6,10 @@
   const { caption, feltButton, panel } = YS.widgets;
 
   /** Two Marigold guards already tied across the centre lane. */
-  function wall(match) {
+  function wall(match, half = 0.68) {
     const stones = [
-      YS.stones.createStone(1, 1, -3.4, -0.68),
-      YS.stones.createStone(2, 1, -3.4, 0.68),
+      YS.stones.createStone(1, 1, -3.4, -half),
+      YS.stones.createStone(2, 1, -3.4, half),
     ];
     match.world = YS.world.createWorld(stones, [YS.yarnPhysics.createYarn(stones[0], stones[1], 1)]);
   }
@@ -42,6 +42,14 @@
       setup: wall,
       passed: (app) => app.events.some((event) => event.type === 'snap'),
     },
+    {
+      title: 'SNIP THE WALL',
+      lines: ['Press C or SNIP and click the strand', 'to cut it: once a match. Then draw', 'through the gap into the house.'],
+      gauge: 0.5,
+      setup: (match) => wall(match, 0.9),
+      scissors: true,
+      passed: (app, stone) => app.match.stats.cuts > 0 && Boolean(stone) && YS.scoring.isInHouse(stone),
+    },
   ];
 
   function beginLesson(app, index) {
@@ -54,6 +62,7 @@
     app.match = YS.match.createMatch({ ends: 1, stonesPerTeam: 8, firstHammer: 1 });
     if (lesson.setup) lesson.setup(app.match);
     app.trail = YS.trailLayer.createTrail();
+    app.ghost = null;
     app.lint = [];
     app.reveal = null;
     app.delivery = null;
@@ -67,6 +76,7 @@
   }
 
   const isWeightLocked = (app) => Boolean(app.tutorial && LESSONS[app.tutorial.index].locked);
+  const allowsScissors = (app) => Boolean(app.tutorial && LESSONS[app.tutorial.index].scissors);
 
   function judge(app, stone) {
     app.tutorial.result = LESSONS[app.tutorial.index].passed(app, stone) ? 'passed' : 'missed';
@@ -98,5 +108,5 @@
     });
   }
 
-  YS.tutorial = Object.freeze({ beginLesson, isWeightLocked, judge, drawLesson });
+  YS.tutorial = Object.freeze({ beginLesson, isWeightLocked, allowsScissors, judge, drawLesson });
 })((globalThis.YS = globalThis.YS || {}));
