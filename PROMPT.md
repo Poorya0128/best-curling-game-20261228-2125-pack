@@ -34,6 +34,8 @@ The concept is yours, and it matters more than anything else. Write at least fiv
 
 Score each on: how striking it is in a still image, how far it is from what others will make, how much the twist deepens real curling strategy, and whether you can execute it to a very high standard in the time. Pick one and commit. The twist should be visible on the ice in a screenshot, not hidden in a menu. The game must still be unmistakably curling.
 
+Other entries already use: ice melted or marked by the brush as the twist, lantern-lit mountain rinks, aurora skies, and stones that freeze into islands. Choose something clearly different from these.
+
 Then write a short art bible before coding: a named palette, type treatment, materials, lighting, and one signature visual element that no other entry will have.
 </creative_direction>
 
