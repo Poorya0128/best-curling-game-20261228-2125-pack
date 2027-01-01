@@ -99,11 +99,11 @@
 
   function drawLoop(ctx, x, y, radius, team) {
     const { color, dark, light } = TEAMS[team];
-    ctx.lineWidth = 6.5;
+    ctx.lineWidth = 5.5;
     ctx.strokeStyle = dark;
     circle(ctx, x, y, radius);
     ctx.stroke();
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3.4;
     ctx.strokeStyle = color;
     ctx.stroke();
     ctx.lineWidth = 1.6;
@@ -129,7 +129,7 @@
     }
     for (const [id, team] of looped) {
       const stone = byId.get(id);
-      drawLoop(ctx, YS.camera.screenX(view, stone.x), YS.camera.screenY(view, stone.y), radius * 1.14, team);
+      drawLoop(ctx, YS.camera.screenX(view, stone.x), YS.camera.screenY(view, stone.y), radius * 1.05, team);
     }
     ctx.restore();
   }

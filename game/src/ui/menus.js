@@ -28,28 +28,31 @@
     }
   }
 
+  /** The title stands to the left so the house and its yarn stay in view. */
   function drawTitle(ctx, ui, view, options, actions) {
     ui.hits = [];
-    const cx = view.width / 2;
-    const top = view.midY - 296;
-    panel(ctx, cx - 390, top, 780, 176, PALETTE.loden, { radius: 26 });
-    write(ctx, 'YARNSPIEL', cx, top + 24, 12, PALETTE.snow, { align: 'center', shadow: '#b4313c' });
-    write(ctx, 'CURLING WHERE YOUR STONES HOLD HANDS', cx, top + 126, 3.2, '#ffe08a', { align: 'center' });
-    button(ctx, cx - 356, top + 30, 15, TEAMS[0].color);
-    button(ctx, cx + 356, top + 30, 15, TEAMS[1].color);
+    const left = Math.max(22, view.width / 2 - 618);
+    const cx = left + 292;
+    const top = view.midY - 300;
+    panel(ctx, left, top, 584, 168, PALETTE.loden, { radius: 26 });
+    write(ctx, 'YARNSPIEL', cx, top + 30, 9.6, PALETTE.snow, { align: 'center', shadow: '#b4313c' });
+    write(ctx, 'CURLING WHERE YOUR STONES HOLD HANDS', cx, top + 128, 2.5, '#ffe08a', { align: 'center' });
+    button(ctx, left + 26, top + 24, 12, TEAMS[0].color);
+    button(ctx, left + 558, top + 24, 12, TEAMS[1].color);
 
-    const panelTop = view.midY - 92;
-    panel(ctx, cx - 340, panelTop, 680, 330, PALETTE.loden, { radius: 22 });
-    feltButton(ctx, ui, cx - 300, panelTop + 24, 290, 58, 'PLAY COMPUTER', () => actions.start('cpu'), { color: TEAMS[0].dark });
-    feltButton(ctx, ui, cx + 10, panelTop + 24, 290, 58, 'TWO PLAYERS', () => actions.start('duo'), { color: '#8a5a07' });
-    feltButton(ctx, ui, cx - 145, panelTop + 100, 290, 46, 'LEARN THE YARN', actions.tutorial, { color: '#2b5287' });
-    const skips = YS.skips.SKIPS.map((skip) => ({ label: skip.name, value: skip.id, width: skip.name.length * 15 + 40 }));
-    optionRow(ctx, ui, cx - 300, panelTop + 166, 'SKIP', skips, options.skip, (value) => actions.set('skip', value));
+    const menuTop = top + 188;
+    panel(ctx, left, menuTop, 584, 396, PALETTE.loden, { radius: 22 });
+    feltButton(ctx, ui, left + 28, menuTop + 24, 528, 56, 'PLAY THE COMPUTER', () => actions.start('cpu'), { color: TEAMS[0].dark });
+    feltButton(ctx, ui, left + 28, menuTop + 94, 258, 50, 'TWO PLAYERS', () => actions.start('duo'), { color: '#8a5a07', cell: 2.6 });
+    feltButton(ctx, ui, left + 298, menuTop + 94, 258, 50, 'LEARN THE YARN', actions.tutorial, { color: '#2b5287', cell: 2.6 });
+    const skips = YS.skips.SKIPS.map((skip) => ({ label: skip.name, value: skip.id, width: skip.name.length * 13 + 34 }));
+    optionRow(ctx, ui, left + 30, menuTop + 172, 'SKIP', skips, options.skip, (value) => actions.set('skip', value));
+    caption(ctx, YS.skips.skipById(options.skip).blurb, left + 140, menuTop + 230, { size: 14, color: '#a9c9c6' });
     const ends = RULES.endOptions.map((value) => ({ label: String(value), value, width: 60 }));
-    optionRow(ctx, ui, cx - 300, panelTop + 216, 'ENDS', ends, options.ends, (value) => actions.set('ends', value));
+    optionRow(ctx, ui, left + 30, menuTop + 256, 'ENDS', ends, options.ends, (value) => actions.set('ends', value));
     const stones = RULES.stoneOptions.map((value) => ({ label: String(value), value, width: 60 }));
-    optionRow(ctx, ui, cx - 300, panelTop + 266, 'STONES', stones, options.stones, (value) => actions.set('stones', value));
-    caption(ctx, YS.skips.skipById(options.skip).blurb, cx + 320, panelTop + 286, { size: 14, color: '#a9c9c6', align: 'right' });
+    optionRow(ctx, ui, left + 30, menuTop + 308, 'STONES', stones, options.stones, (value) => actions.set('stones', value));
+    caption(ctx, 'Keyboard and mouse. Press H in a match for help.', cx, menuTop + 372, { size: 13, align: 'center', color: '#a9c9c6' });
   }
 
   const HELP = [

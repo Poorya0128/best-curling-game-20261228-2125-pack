@@ -86,7 +86,7 @@
     },
     house(app) {
       buildEnd(app, 10);
-      app.aim = { x: -1.45, y: -1.2, handle: 1, gauge: 0.57 };
+      app.aim = { x: 1.15, y: -1.3, handle: 1, gauge: 0.57 };
       YS.state.setPhase(app, 'aim');
     },
     twang(app) {
