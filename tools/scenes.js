@@ -1,7 +1,8 @@
 // Held moments used for the screenshots. Inject this into the open game and call
 // YS.scenes.stage(YS.app, name). Each moment is reached by playing real throws
-// through the real rules (replayed computer matches, plus a scripted third end
-// for the bowstring), so every pictured position is one a player can reach.
+// through the real rules (replayed computer matches, plus scripted ends for the
+// bowstring and the sewing table), so every pictured position is one a player
+// can reach.
 (function (YS) {
   'use strict';
 
@@ -23,6 +24,26 @@
     () => draw(0.2, 1.35, -1),
     () => draw(1.0, -1.05, 1, -12),
     () => draw(-0.55, 1.3, -1, -10),
+  ];
+
+  /** Sends a stone through the house at takeout weight, down the open lane by the boards. */
+  const throughTheHouse = () => YS.solver.solveHit(1, 2.02, -1, weights.speedForStop(10));
+
+  // The last end at the sewing table, Marigold first. Cherry's three stones
+  // come to rest far enough apart for their yarn to show, in a chain down the
+  // back of the house; Marigold lies shot and strings its guards into a wall.
+  const LAST_END = [
+    () => draw(1.7, -0.25, 1),
+    () => draw(1.35, 0.5, -1),
+    () => draw(0.95, -1.6, -1),
+    () => draw(0.35, 1.2, -1),
+    () => draw(-1.3, 1.0, -1),
+    () => draw(1.1, -0.7, 1),
+    () => draw(-0.45, 0.42, 1),
+    throughTheHouse,
+    () => draw(-3.0, 0.15, 1),
+    throughTheHouse,
+    () => draw(-2.4, 0.5, -1),
   ];
 
   /** Starts a throw and steps it until `stop` says so, brushing as it goes. */
@@ -105,13 +126,15 @@
       app.drama.zoom = YS.dramaCamera.ZOOM;
     },
     // Sweeping under the moon at Dame Purl's rink: held just after the swept
-    // stone has carried past the spot where it would have died unswept.
+    // stone has carried past the spot where it would have died unswept, but
+    // before the no-brooms mark comes up (0.3 m on), so the dashed path ends in
+    // open ice and both sweepers are clear of the stones and strands.
     night(app) {
       app.options.skip = 'purl';
       YS.showcase.replayMatch(app, 10, 21, { skip: 'bobbin', stones: 6 });
       holdThrow(app, draw(-2.6, -1.1, -1, -20), (stone) => {
         const ghost = app.ghost;
-        return Boolean(ghost) && stone.x > ghost.points[ghost.points.length - 1].x + 0.9;
+        return Boolean(ghost) && stone.x > ghost.points[ghost.points.length - 1].x + 0.27;
       });
     },
     // Four counters measured at Tuft's meadow.
@@ -129,13 +152,15 @@
       YS.state.setPhase(app, 'reveal');
     },
     // Two players at the sewing table, last stone of the last end: one down,
-    // Marigold lying shot.
+    // Marigold lying shot behind a strung wall of guards.
     final(app) {
       app.options.mode = 'duo';
-      YS.showcase.replayMatch(app, 9, 46, { skip: 'bobbin', stones: 6 });
-      // Marigold's swept takeout leaves them lying shot.
-      const takeout = YS.solver.solveHit(-0.5055, -0.1788, 1, weights.speedForStop(weights.stopForGauge(0.8)));
-      settle(app, Object.assign(takeout, { sweepFrom: -20 }));
+      YS.showcase.replayMatch(app, 9, 36, { skip: 'bobbin', stones: 6 });
+      rules.completeEnd(app.match);
+      rules.startNextEnd(app.match);
+      YS.wearLayer.clearWear(app.wear);
+      app.lint = [];
+      for (const shot of LAST_END) settle(app, shot());
       const shot = YS.solver.solveDraw(-0.15, 0.05, 1);
       app.aim = { x: shot.aimX, y: shot.aimY, handle: 1, gauge: weights.gaugeForStop(weights.stopForSpeed(shot.speed)) };
       YS.state.setPhase(app, 'aim');

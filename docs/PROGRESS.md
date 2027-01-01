@@ -87,3 +87,21 @@ compact copy; compact dossier text 159,530 bytes with no cut; 22 held frames byt
 both copies; every compact script equal to its source up to a consistent renaming of 3,506 local
 variables. Played with mouse and keyboard: Bobbin (1-2 after an extra end), Tuft (3-0) and Tuft
 again (2-1 after two extra ends, the first one blank); no page errors, 59-61 fps.
+
+## Fifth pass (screenshot polish)
+
+Staging for three screenshots and two small render changes; no new features.
+- Night sweep: held 0.27 m after the stone passes the spot where it would have stopped unswept,
+  before the "no brooms" mark comes up at 0.3 m, so the dashed path ends in open ice and both
+  sweepers stay clear of every stone and strand.
+- Last stone: the headline ribbon is smaller (cell 3.7, was 5; the end's verdict was 4.4) and
+  hangs across the upper rail below the scoreboard, so the whole house and its hoop show. This
+  applies to every headline in play, not only the screenshot. The last end is now scripted so
+  Cherry's three stones rest apart and their yarn shows.
+- Four points: while an end is measured the brush trail fades from 85% to 35%, so the tapes
+  read over it.
+
+Checks: a new layout test (the ribbon below the board, inside the sides and clear of the hoop on
+nine window shapes; seen failing with the old ribbon), 45 tests passing on Node 22 and 24 and on
+the compact copy; compact dossier text 159,622 bytes with no cut; 22 held frames byte-identical
+from both copies.

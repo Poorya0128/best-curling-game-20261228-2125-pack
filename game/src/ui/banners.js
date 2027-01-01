@@ -5,9 +5,13 @@
   const { PALETTE, patch, polygon, roundedRect } = YS.felt;
   const { widthOf, write } = YS.stitchFont;
 
-  /** Where a headline ribbon hangs: over the ice, just below the upper rail. */
-  const headlineY = (view) => view.midY - 246;
-  const HEADLINE_CELL = 5;
+  /**
+   * Where a headline ribbon hangs: across the upper rail, below the scoreboard
+   * and clear of the house (the sewing table's hoop and clasp included), so the
+   * whole house stays in view.
+   */
+  const headlineY = (view) => view.midY - 279;
+  const HEADLINE_CELL = 3.7;
 
   function createBanners() {
     return { big: null, shouts: [] };
@@ -90,7 +94,8 @@
     if (banners.big) {
       const half = (widthOf(banners.big.text, HEADLINE_CELL) + HEADLINE_CELL * 28) / 2;
       const y = headlineY(view);
-      boxes.push({ x: view.width / 2 - half, y: y - HEADLINE_CELL * 6.5 - 6, width: half * 2, height: HEADLINE_CELL * 13 + 24 });
+      // The swallow tails hang 12 px below the band, and their shadow 5 px more.
+      boxes.push({ x: view.width / 2 - half, y: y - HEADLINE_CELL * 6.5, width: half * 2, height: HEADLINE_CELL * 13 + 18 });
     }
     return boxes;
   }
@@ -120,5 +125,5 @@
     ctx.restore();
   }
 
-  YS.banners = Object.freeze({ createBanners, announce, shout, updateBanners, calloutBoxes, drawShouts, drawHeadline, drawRibbon, headlineY });
+  YS.banners = Object.freeze({ HEADLINE_CELL, createBanners, announce, shout, updateBanners, calloutBoxes, drawShouts, drawHeadline, drawRibbon, headlineY });
 })((globalThis.YS = globalThis.YS || {}));

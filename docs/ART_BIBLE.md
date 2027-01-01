@@ -85,9 +85,10 @@ name, stones left, hammer and scissors, each in a column of its own, under a HAM
 to nine end columns show, always including the end being played. The bottom edge holds the
 whole-sheet ribbon, the handle, the weight gauge (or the sweeping effort), the scissors and the
 turn card, with even gaps; the handle stays up while a stone runs, to show its curl. Shake and
-the drama zoom move only the ice. On the ice, the computer's call moves its words below the mark
-when a shout or the headline ribbon is in the way, and the tape slate hangs where it hides the
-fewest stones. `tests/layout.test.js` checks this on nine window shapes.
+the drama zoom move only the ice. The headline ribbon hangs across the upper rail, below the
+scoreboard and clear of the house. On the ice, the computer's call moves its words below the
+mark when a shout or the headline ribbon is in the way, and the tape slate hangs where it hides
+the fewest stones. `tests/layout.test.js` checks this on nine window shapes.
 
 ## Signature
 

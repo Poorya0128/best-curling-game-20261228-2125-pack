@@ -110,7 +110,7 @@
     if (laid) drawTally(ctx, view, result, laid, match.world.stones);
     if (age < revealDuration(result)) return;
     const color = result.team === null ? '#3e6f9e' : TEAMS[result.team].dark;
-    YS.banners.drawRibbon(ctx, verdict(result, match, names), view.width / 2, YS.banners.headlineY(view), 4.4, color);
+    YS.banners.drawRibbon(ctx, verdict(result, match, names), view.width / 2, YS.banners.headlineY(view), YS.banners.HEADLINE_CELL, color);
     const label = match.finished ? 'FINAL SCORE' : 'NEXT END';
     feltButton(ctx, ui, view.width / 2 - 120, view.midY + BUTTON_DROP, 240, 52, label, onContinue);
   }

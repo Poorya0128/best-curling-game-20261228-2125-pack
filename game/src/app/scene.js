@@ -155,7 +155,9 @@
       YS.lighting.drawOverlight(ctx, view, venue, app.time);
     }
     YS.wearLayer.drawWear(ctx, view, app.wear);
-    YS.trailLayer.drawTrail(ctx, view, app.trail, app.delivery ? 1 : 0.85);
+    // While the end is measured the brush marks fade back, so the tapes read.
+    const measuring = app.reveal ? Math.min(1, app.reveal.age / 0.5) : 0;
+    YS.trailLayer.drawTrail(ctx, view, app.trail, app.delivery ? 1 : 0.85 - 0.5 * measuring);
     YS.trailLayer.drawGhost(ctx, view, app.ghost, YS.turns.deliveredStone(app), app.time);
     YS.yarnLayer.drawLint(ctx, view, app.lint);
     drawGuide(ctx, app);

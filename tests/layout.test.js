@@ -89,6 +89,23 @@ test('the bottom edge keeps its pieces apart and below the lower rail', () => {
 
 const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
+test('the headline ribbon hangs below the scoreboard and leaves the whole house in view', () => {
+  for (const size of WINDOWS) {
+    const view = viewFor(size);
+    const hung = banners.createBanners();
+    banners.announce(hung, 'BLANK END - MARIGOLD KEEPS HAMMER', '#3e6f9e', 2.6);
+    const [ribbon] = banners.calloutBoxes(view, hung);
+    const where = size.join('x');
+    for (const ends of config.RULES.endOptions) {
+      const board = scoreboard.boardLayout(view, matchWith(ends, ends + 3));
+      assert.ok(ribbon.y >= board.y + board.height + GAP, `below the scoreboard at ${where}, ${ends} ends`);
+    }
+    assert.ok(ribbon.x >= GAP && ribbon.x + ribbon.width <= view.width - GAP, `inside the sides at ${where}`);
+    // The sewing table's house sits in a hoop 0.05 m outside it, 0.11 m thick.
+    assert.ok(ribbon.y + ribbon.height <= camera.screenY(view, -(config.SHEET.houseRadius + 0.105)) - GAP, `clear of the house and its hoop at ${where}`);
+  }
+});
+
 test("the computer's call puts its words where no shout is rising and inside the rails", () => {
   const view = viewFor([1280, 800]);
   const words = (intent, top) => {
