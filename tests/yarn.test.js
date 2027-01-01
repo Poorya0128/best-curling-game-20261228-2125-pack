@@ -32,6 +32,14 @@ test('takeout weight snaps the yarn and carries on', () => {
   assert.ok(shooter.x > -2);
 });
 
+test('a stone left leaning on a strand makes no new twang', () => {
+  const { sheet } = runAtWall(1.4);
+  const leaner = stones.createStone(4, 0, -4.15, 0);
+  sheet.stones.push(leaner);
+  const events = world.runToRest(sheet);
+  assert.equal(events.filter((event) => event.type === 'twang').length, 0);
+});
+
 test('a snapped pair stays untied for the rest of the end', () => {
   const { sheet } = runAtWall(2.8);
   assert.equal(tying.tieNeighbours(sheet).length, 0);

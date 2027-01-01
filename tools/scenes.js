@@ -55,7 +55,7 @@
   /** Two quick computer ends, then the first `count` throws of the third. */
   function buildEnd(app, count) {
     app.options.skip = 'purl';
-    YS.showcase.replayMatch(app, 10, 32, { skip: 'bobbin' });
+    YS.showcase.replayMatch(app, 14, 32, { skip: 'bobbin' });
     rules.completeEnd(app.match);
     rules.startNextEnd(app.match);
     YS.wearLayer.clearWear(app.wear);
@@ -107,7 +107,7 @@
     },
     score(app) {
       buildEnd(app, 10);
-      app.random = YS.random.createRandom(16);
+      app.random = YS.random.createRandom(18);
       for (let i = 10; i < 16; i++) YS.showcase.playOne(app, YS.skips.skipById('bobbin'), app.random);
       app.reveal = { result: YS.scoring.scoreEnd(app.match.world.stones), age: 30, applied: true };
       rules.completeEnd(app.match);

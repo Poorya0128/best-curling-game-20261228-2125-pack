@@ -76,7 +76,7 @@
       match.world = restored;
     } else {
       world.yarns.forEach((yarn) => {
-        yarn.contacts = {};
+        // A stone left leaning on a strand stays leaning on it next throw.
         yarn.strain = 0;
         const a = world.stones.find((stone) => stone.id === yarn.a);
         const b = world.stones.find((stone) => stone.id === yarn.b);

@@ -56,14 +56,9 @@
       const cross = (b.x - a.x) * (stone.y - a.y) - (b.y - a.y) * (stone.x - a.x);
       contact = yarn.contacts[stone.id] = { side: cross >= 0 ? 1 : -1, depth: 0, t: near.t };
       stone.touchedYarn = true;
-      events.push({
-        type: 'twang',
-        x: near.x,
-        y: near.y,
-        speed: Math.hypot(stone.vx, stone.vy),
-        team: yarn.team,
-        key: pairKey(yarn.a, yarn.b),
-      });
+      const speed = Math.hypot(stone.vx, stone.vy);
+      // A stone merely nudged against the strand makes no sound.
+      if (speed > 0.15) events.push({ type: 'twang', x: near.x, y: near.y, speed, team: yarn.team, key: pairKey(yarn.a, yarn.b) });
     }
     const dx = b.x - a.x;
     const dy = b.y - a.y;
