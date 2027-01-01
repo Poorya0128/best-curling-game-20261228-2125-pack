@@ -42,7 +42,7 @@ const KEYWORDS = new Set(['break', 'case', 'catch', 'class', 'const', 'continue'
  * Every free name the scripts may use: the page globals the lint config allows
  * and the language's own. A name on this list is never renamed and never given.
  */
-const GLOBALS = new Set(['YS', 'globalThis', 'window', 'document', 'performance', 'requestAnimationFrame', 'location', 'URLSearchParams', 'setTimeout', 'clearTimeout', 'structuredClone', 'console', 'require', 'module', 'process', '__dirname', 'undefined', 'NaN', 'Infinity', 'arguments', 'eval', 'Math', 'Object', 'Array', 'Number', 'String', 'Boolean', 'Symbol', 'BigInt', 'Map', 'Set', 'WeakMap', 'WeakSet', 'Promise', 'Proxy', 'Reflect', 'JSON', 'Date', 'RegExp', 'Error', 'TypeError', 'RangeError', 'SyntaxError', 'Intl', 'isNaN', 'isFinite', 'parseInt', 'parseFloat', 'encodeURIComponent', 'decodeURIComponent', 'ArrayBuffer', 'DataView', 'Float32Array', 'Float64Array', 'Int8Array', 'Int16Array', 'Int32Array', 'Uint8Array', 'Uint8ClampedArray', 'Uint16Array', 'Uint32Array']);
+const GLOBALS = new Set(['YS', 'globalThis', 'window', 'document', 'performance', 'requestAnimationFrame', 'location', 'URLSearchParams', 'setTimeout', 'clearTimeout', 'structuredClone', 'console', 'require', 'module', 'process', '__dirname', 'undefined', 'NaN', 'Infinity', 'arguments', 'eval', 'Math', 'Object', 'Array', 'Number', 'String', 'Boolean', 'Symbol', 'BigInt', 'Map', 'Set', 'WeakMap', 'WeakSet', 'Promise', 'Proxy', 'Reflect', 'JSON', 'Date', 'RegExp', 'Error', 'TypeError', 'RangeError', 'SyntaxError', 'Intl', 'isNaN', 'isFinite', 'parseInt', 'parseFloat', 'encodeURIComponent', 'decodeURIComponent', 'ArrayBuffer', 'DataView', 'Float32Array', 'Float64Array', 'Int8Array', 'Int16Array', 'Int32Array', 'Uint8Array', 'Uint8ClampedArray', 'Uint16Array', 'Uint32Array', 'Path2D']);
 
 // ---------------------------------------------------------------- tokens
 
@@ -444,6 +444,52 @@ function topLevelNames(tokens: readonly Token[]): Set<string> {
   return names;
 }
 
+/** Collects the names a comma-separated list of binding patterns declares, from `i` up to `end`. */
+function listNames(tokens: readonly Token[], i: number, end: number, names: Set<string>): void {
+  while (i < end) {
+    if (isText(tokens[i], ',')) {
+      i++;
+      continue;
+    }
+    i = patternNames(tokens, isText(tokens[i], '...') ? i + 1 : i, names);
+    if (isText(tokens[i], '=')) i = skipExpression(tokens, i + 1, [',', ')']);
+  }
+}
+
+/**
+ * Every name the script binds anywhere: declarations, function names and the
+ * parameters of functions, arrows, methods and catch clauses. Only these are
+ * renamed, so a global the script reads keeps its name whatever it is.
+ */
+function boundNames(tokens: readonly Token[]): Set<string> {
+  const names = new Set<string>();
+  const partner = new Map<number, number>();
+  const open: number[] = [];
+  tokens.forEach((t, i) => {
+    if (closes(t)) partner.set(open.pop()!, i);
+    if (opens(t)) open.push(i);
+  });
+  tokens.forEach((t, i) => {
+    const prev = tokens[i - 1];
+    if (t.kind === 'word' && (t.text === 'const' || t.text === 'let' || t.text === 'var')) patternNames(tokens, i + 1, names);
+    else if (t.kind === 'word' && t.text === 'function') {
+      const name = tokens[isText(tokens[i + 1], '*') ? i + 2 : i + 1];
+      if (name?.kind === 'word') names.add(name.text);
+    } else if (isText(t, '=>') && prev?.kind === 'word') names.add(prev.text);
+    else if (isText(t, '=>') && isText(prev, ')')) {
+      const start = [...partner].find(([, close]) => close === i - 1)![0];
+      listNames(tokens, start + 1, i - 1, names);
+    } else if (isText(t, '(') && prev && (prev.kind === 'word' || isText(prev, '*'))) {
+      // A function's, a method's or a catch clause's parameters: a word, then a
+      // list whose closing bracket opens a block.
+      const close = partner.get(i)!;
+      const body = isText(tokens[close + 1], '{');
+      if (body && (prev.text === 'catch' || prev.text === 'function' || prev.text === '*' || !KEYWORDS.has(prev.text))) listNames(tokens, i + 1, close, names);
+    }
+  });
+  return names;
+}
+
 const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 /** Short names for `old`, most telling first: its initial, then its initial and another of its letters. */
@@ -459,12 +505,14 @@ function* shortNames(old: string): Generator<string> {
 /**
  * Gives the names that live inside the script's functions (parameters and
  * locals) short ones that no token of the script uses. Names declared at the top
- * of the wrapper, globals, keys and properties keep theirs; a shorthand property
- * `{ stone }` becomes `{ stone: s }` so the key stays.
+ * of the wrapper, names the script never binds (globals), keys and properties
+ * keep theirs; a shorthand property `{ stone }` becomes `{ stone: s }` so the key
+ * stays.
  */
 function shortenLocals(tokens: Token[]): Token[] {
   const uses = classify(tokens);
   const keep = topLevelNames(tokens);
+  const bound = boundNames(tokens);
   const taken = new Set(tokens.filter((t) => t.kind === 'word').map((t) => t.text));
   const count = new Map<string, number>();
   const shorthand = new Map<string, number>();
@@ -474,7 +522,7 @@ function shortenLocals(tokens: Token[]): Token[] {
     if (uses[i] === 'shorthand') shorthand.set(t.text, (shorthand.get(t.text) ?? 0) + 1);
   });
   const candidates = [...count.keys()]
-    .filter((name) => !keep.has(name) && !GLOBALS.has(name) && !KEYWORDS.has(name) && name.length > 1)
+    .filter((name) => bound.has(name) && !keep.has(name) && !GLOBALS.has(name) && !KEYWORDS.has(name) && name.length > 1)
     .sort((a, b) => count.get(b)! * b.length - count.get(a)! * a.length || (a < b ? -1 : 1));
   const rename = new Map<string, string>();
   for (const old of candidates) {
