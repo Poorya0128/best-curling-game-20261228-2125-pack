@@ -8,7 +8,7 @@
     YS.camera.resizeView(app.view, width, height, window.devicePixelRatio || 1);
     app.canvas.width = Math.round(app.view.width * app.view.ratio);
     app.canvas.height = Math.round(app.view.height * app.view.ratio);
-    app.backdrop = YS.backdrop.buildBackdrop(app.view);
+    app.backdrop = null;
   }
 
   function update(app, actions, dt) {
@@ -20,7 +20,10 @@
     }
     YS.particles.updateParticles(app.particles, dt);
     YS.dramaCamera.updateDrama(app.drama, dt);
+    YS.impact.updateImpact(app.impact, dt);
     YS.banners.updateBanners(app.banners, dt);
+    // Cut mode ends if anything takes the turn away.
+    if (app.cutting && (app.overlay || app.phase !== 'aim')) app.cutting = null;
     if (app.screen === 'match' && !app.overlay) {
       YS.controls.steerWithKeys(app, actions, dt);
       YS.turns.updateTurn(app, dt);
@@ -36,6 +39,7 @@
     const app = YS.state.createApp(canvas, Date.now() >>> 0);
     app.wear = YS.wearLayer.createWear();
     app.drama = YS.dramaCamera.createDrama();
+    app.ladderWon = YS.ladder.loadProgress();
     fit(app);
     const actions = YS.controls.createActions(app);
     YS.controls.bindInput(app, actions);

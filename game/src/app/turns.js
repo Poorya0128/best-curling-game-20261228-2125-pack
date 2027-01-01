@@ -21,6 +21,8 @@
   function beginTurn(app) {
     app.delivery = null;
     app.effort = 0;
+    app.cutting = null;
+    app.snip = null;
     if (isComputerTurn(app)) {
       // The skip borrows the broom; the player gets their own settings back.
       app.playerAim = app.playerAim || Object.assign({}, app.aim);
@@ -53,11 +55,13 @@
     app.screen = 'match';
     app.overlay = null;
     app.tutorial = null;
+    app.ladderRung = null;
     startEnd(app);
   }
 
   /** Lets go of the stone. */
   function deliver(app, shot) {
+    app.cutting = null;
     app.delivery = rules.startThrow(app.match, shot);
     app.events = [];
     app.eventCursor = 0;
@@ -189,6 +193,7 @@
 
   function continueMatch(app) {
     if (app.match.finished) {
+      YS.ladder.recordResult(app);
       app.overlay = 'summary';
       setPhase(app, 'done');
       return;
@@ -206,7 +211,8 @@
       app.plan = step.value;
       app.thinking = null;
       app.cpuEffort = 0;
-      setPhase(app, 'cpuAim');
+      if (app.plan.cut) YS.snipping.beginComputerCut(app);
+      else setPhase(app, 'cpuAim');
     }
   }
 
@@ -226,6 +232,9 @@
     switch (app.phase) {
       case 'think':
         think(app);
+        break;
+      case 'cpuCut':
+        YS.snipping.updateComputerCut(app, dt);
         break;
       case 'cpuAim':
         showComputerAim(app, dt);

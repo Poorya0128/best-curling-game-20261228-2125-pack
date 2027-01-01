@@ -1,20 +1,62 @@
 // Felt folk along both rails who bob as they watch and jump at a good shot.
+// Children in earflaps at the meadow, bobble hats at the fair, top hats and
+// pennants at the moonlit gala.
 (function (YS) {
   'use strict';
 
   const { SHEET } = YS.config;
   const { makeCanvas, patch, roundedRect, circle, polygon, stitches, PALETTE } = YS.felt;
 
-  const COATS = ['#d8383f', '#f5b321', '#4fa6a0', '#6d3b67', '#3e6f9e', '#c9742f', '#f6f0e2'];
-  const HATS = ['#f6f0e2', '#d8383f', '#2b5287', '#2f6a52', '#f5b321'];
   const SKINS = ['#f1c7a2', '#d99c72', '#a9714b', '#f6d9bd'];
   const SIZE = { width: 54, height: 68 };
 
   let cast = null;
+  let castKey = '';
   let seats = null;
 
+  const HEADWEAR = {
+    bobble(ctx, cx, hat) {
+      patch(ctx, (c) => {
+        c.beginPath();
+        c.arc(cx, 19, 11, Math.PI, 0);
+        c.closePath();
+      }, hat, { shadow: 2 });
+      circle(ctx, cx, 7, 4.5);
+      ctx.fillStyle = PALETTE.snow;
+      ctx.fill();
+    },
+    kids(ctx, cx, hat) {
+      for (const side of [-1, 1]) {
+        patch(ctx, (c) => roundedRect(c, cx + side * 11 - 4, 17, 8, 13, 4), hat, { shadow: 2 });
+        circle(ctx, cx + side * 11, 32, 3);
+        ctx.fillStyle = PALETTE.snow;
+        ctx.fill();
+        circle(ctx, cx + side * 7, 9, 4);
+        ctx.fillStyle = hat;
+        ctx.fill();
+      }
+      patch(ctx, (c) => {
+        c.beginPath();
+        c.arc(cx, 20, 11.5, Math.PI, 0);
+        c.closePath();
+      }, hat, { shadow: 2, stitch: 'rgba(255,255,255,0.8)', stitchWidth: 1 });
+    },
+    gala(ctx, cx, hat) {
+      patch(ctx, (c) => roundedRect(c, cx - 8, -1, 16, 16, 2), hat, { shadow: 3, stitch: 'rgba(205,190,255,0.6)', stitchWidth: 1 });
+      patch(ctx, (c) => roundedRect(c, cx - 14, 12, 28, 5, 2), hat, { shadow: 2 });
+      ctx.fillStyle = '#d9a441';
+      ctx.fillRect(cx - 8, 8, 16, 3);
+      // A fur collar.
+      for (const dx of [-9, -3, 3, 9]) {
+        circle(ctx, cx + dx, 31, 4);
+        ctx.fillStyle = '#e9e4f4';
+        ctx.fill();
+      }
+    },
+  };
+
   /** Sews one person, arms down or up. */
-  function sew(coat, hat, skin, cheering, ratio) {
+  function sew(coat, hat, skin, style, cheering, ratio) {
     const canvas = makeCanvas(SIZE.width * ratio, SIZE.height * ratio);
     const ctx = canvas.getContext('2d');
     ctx.scale(ratio, ratio);
@@ -35,14 +77,12 @@
     patch(ctx, (c) => circle(c, cx, 22, 10), skin, { shadow: 2, texture: false });
     patch(ctx, (c) => roundedRect(c, cx - 11, 27, 22, 7, 3), hat, { shadow: 2 });
     patch(ctx, (c) => roundedRect(c, cx + 3, 30, 6, 16, 3), hat, { shadow: 2 });
-    patch(ctx, (c) => {
-      c.beginPath();
-      c.arc(cx, 19, 11, Math.PI, 0);
-      c.closePath();
-    }, hat, { shadow: 2 });
-    circle(ctx, cx, 7, 4.5);
-    ctx.fillStyle = PALETTE.snow;
-    ctx.fill();
+    HEADWEAR[style](ctx, cx, hat);
+    // Some of the gala hold pennants up when they cheer.
+    if (style === 'gala' && cheering) {
+      stitches(ctx, [[cx + 22, 18], [cx + 22, 2]], '#d9a441', 2, []);
+      patch(ctx, (c) => polygon(c, [[cx + 22, 2], [cx + 8, 6], [cx + 22, 11]]), hat === '#15102b' ? '#b4315c' : '#d9a441', { shadow: 1 });
+    }
     ctx.fillStyle = PALETTE.ink;
     for (const side of [-3.6, 3.6]) {
       circle(ctx, cx + side, 22, 1.5);
@@ -51,14 +91,15 @@
     return canvas;
   }
 
-  function prepare(ratio) {
+  function prepare(ratio, venue) {
     const random = YS.random.createRandom(47);
+    const { coats, hats, style } = venue.crowd;
     cast = [];
     for (let i = 0; i < 12; i++) {
-      const coat = COATS[i % COATS.length];
-      const hat = random.pick(HATS.filter((color) => color !== coat));
+      const coat = coats[i % coats.length];
+      const hat = random.pick(hats.filter((color) => color !== coat));
       const skin = random.pick(SKINS);
-      cast.push({ down: sew(coat, hat, skin, false, ratio), up: sew(coat, hat, skin, true, ratio), ratio });
+      cast.push({ down: sew(coat, hat, skin, style, false, ratio), up: sew(coat, hat, skin, style, true, ratio) });
     }
     seats = [];
     // Little huddles, with gaps so the village shows between them.
@@ -89,9 +130,15 @@
   }
 
   /** `cheer` is seconds of celebration remaining. */
-  function drawSpectators(ctx, view, time, cheer) {
+  function drawSpectators(ctx, view, time, cheer, venue) {
     const { screenX, screenY } = YS.camera;
-    if (!cast || cast[0].ratio !== view.ratio) prepare(view.ratio);
+    const key = `${venue.id}@${view.ratio}`;
+    if (castKey !== key) {
+      prepare(view.ratio, venue);
+      castKey = key;
+    }
+    const width = SIZE.width * venue.crowd.size;
+    const height = SIZE.height * venue.crowd.size;
     const top = screenY(view, -SHEET.halfWidth) - 17;
     const bottom = screenY(view, SHEET.halfWidth);
     for (const seat of seats) {
@@ -102,7 +149,7 @@
       const person = cast[seat.who];
       let feet = seat.row < 0 ? top - 3 : bottom + 64;
       if (seat.row === 0) feet = screenY(view, seat.y) + 30;
-      ctx.drawImage(excited ? person.up : person.down, x - SIZE.width / 2, feet - SIZE.height + seat.lift - hop, SIZE.width, SIZE.height);
+      ctx.drawImage(excited ? person.up : person.down, x - width / 2, feet - height + seat.lift - hop, width, height);
     }
   }
 

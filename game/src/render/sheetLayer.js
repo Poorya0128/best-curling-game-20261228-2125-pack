@@ -1,5 +1,5 @@
 // Paints the sheet itself once: ice tone, the painted house and lines, pebble
-// grain, reflections and the lashed walnut rails.
+// grain, reflections and the lashed rails, in the venue's colours.
 (function (YS) {
   'use strict';
 
@@ -8,17 +8,13 @@
 
   const ICE_END = 2.72;
 
-  function paintIce(ctx, map, random) {
+  function paintIce(ctx, map, venue, random) {
     const left = map.px(map.from);
     const width = map.px(ICE_END) - left;
     const top = map.py(-SHEET.halfWidth);
     const height = map.py(SHEET.halfWidth) - top;
     const tone = ctx.createLinearGradient(0, top, 0, top + height);
-    tone.addColorStop(0, '#bcd8e4');
-    tone.addColorStop(0.18, '#dfeff4');
-    tone.addColorStop(0.5, '#f1f9fb');
-    tone.addColorStop(0.82, '#dceef4');
-    tone.addColorStop(1, '#b7d4e2');
+    [0, 0.18, 0.5, 0.82, 1].forEach((stop, index) => tone.addColorStop(stop, venue.ice[index]));
     ctx.fillStyle = tone;
     ctx.fillRect(left, top, width, height);
     // Cloudy depth inside the ice.
@@ -27,7 +23,7 @@
       const y = random.range(top, top + height);
       const radius = random.range(30, 130);
       const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
-      const tint = random.next() < 0.5 ? '255,255,255' : '120,170,200';
+      const tint = random.next() < 0.5 ? '255,255,255' : venue.iceShade;
       glow.addColorStop(0, `rgba(${tint},0.13)`);
       glow.addColorStop(1, `rgba(${tint},0)`);
       ctx.fillStyle = glow;
@@ -35,7 +31,7 @@
     }
   }
 
-  function paintHouse(ctx, map) {
+  function paintHouse(ctx, map, venue) {
     const x = map.px(SHEET.teeX);
     const y = map.py(0);
     const ring = (radius, color) => {
@@ -43,10 +39,10 @@
       ctx.fillStyle = color;
       ctx.fill();
     };
-    ring(SHEET.houseRadius, '#2f5c96');
-    ring(SHEET.ringEight, '#eaf6f9');
-    ring(SHEET.ringFour, '#4fa6a0');
-    ring(SHEET.buttonRadius, '#fbf6ea');
+    ring(SHEET.houseRadius, venue.rings.outer);
+    ring(SHEET.ringEight, venue.rings.middle);
+    ring(SHEET.ringFour, venue.rings.inner);
+    ring(SHEET.buttonRadius, venue.rings.button);
     // The paint is felt: fibres show through it.
     ctx.save();
     circle(ctx, x, y, SHEET.houseRadius * map.s);
@@ -66,7 +62,7 @@
     ctx.restore();
   }
 
-  function paintLines(ctx, map) {
+  function paintLines(ctx, map, venue) {
     const top = map.py(-SHEET.halfWidth);
     const bottom = map.py(SHEET.halfWidth);
     const line = (x1, y1, x2, y2, width, color) => {
@@ -77,7 +73,7 @@
       ctx.lineTo(x2, y2);
       ctx.stroke();
     };
-    const thin = 'rgba(27,52,92,0.62)';
+    const thin = venue.lines;
     line(map.px(map.from), map.py(0), map.px(ICE_END), map.py(0), 2, thin);
     line(map.px(SHEET.teeX), top, map.px(SHEET.teeX), bottom, 2, thin);
     line(map.px(SHEET.backX), top, map.px(SHEET.backX), bottom, 3, thin);
@@ -149,15 +145,15 @@
     ctx.restore();
   }
 
-  /** Walnut boards lashed with twine. */
-  function paintRails(ctx, map) {
+  /** Boards lashed with twine. */
+  function paintRails(ctx, map, venue) {
     const left = map.px(map.from);
     const end = map.px(ICE_END);
     const top = map.py(-SHEET.halfWidth);
     const bottom = map.py(SHEET.halfWidth);
     const thick = 17;
     const rail = (x, y, width, height) => {
-      patch(ctx, (c) => roundedRect(c, x, y, width, height, 7), PALETTE.walnut, { shadow: 7 });
+      patch(ctx, (c) => roundedRect(c, x, y, width, height, 7), venue.rail, { shadow: 7 });
       ctx.fillStyle = 'rgba(255,220,180,0.22)';
       ctx.fillRect(x + 4, y + 2, width - 8, 2);
     };
@@ -180,8 +176,8 @@
     }
     ctx.restore();
     for (const y of [top - thick / 2, bottom + thick / 2]) {
-      for (let x = left + 140; x < end; x += 276) button(ctx, x, y, 7, PALETTE.walnutLight);
-      button(ctx, end + thick / 2, y, 11, PALETTE.crimson);
+      for (let x = left + 140; x < end; x += 276) button(ctx, x, y, 7, venue.railTrim);
+      button(ctx, end + thick / 2, y, 11, venue.railTrim);
     }
     // A shadow the upper rail drops onto the ice.
     const shade = ctx.createLinearGradient(0, top, 0, top + 14);
@@ -191,15 +187,15 @@
     ctx.fillRect(left, top, end - left, 14);
   }
 
-  function paintSheet(ctx, map) {
+  function paintSheet(ctx, map, venue) {
     const random = YS.random.createRandom(7);
-    paintIce(ctx, map, random);
-    YS.iceEmblem.paintEmblem(ctx, map.px(-4.4), map.py(0));
-    paintHouse(ctx, map);
-    paintLines(ctx, map);
+    paintIce(ctx, map, venue, random);
+    YS.iceEmblem.paintEmblem(ctx, map.px(-4.4), map.py(0), venue.crest);
+    paintHouse(ctx, map, venue);
+    paintLines(ctx, map, venue);
     paintReflections(ctx, map, random);
     paintPebble(ctx, map, random);
-    paintRails(ctx, map);
+    paintRails(ctx, map, venue);
   }
 
   YS.sheetLayer = Object.freeze({ paintSheet, ICE_END });

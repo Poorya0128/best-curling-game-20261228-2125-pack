@@ -8,7 +8,7 @@
   const FROM_X = SHEET.releaseX - 6;
   const TO_X = 10;
 
-  function buildBackdrop(view) {
+  function buildBackdrop(view, venue) {
     const width = (TO_X - FROM_X) * view.scale;
     // A little denser than the screen so the drama camera stays sharp; very
     // long canvases are limited in area, so the density is capped.
@@ -24,9 +24,15 @@
       px: (x) => (x - FROM_X) * view.scale,
       py: (y) => view.midY + y * view.scale,
     };
-    YS.villageLayer.paintVillage(ctx, map);
-    YS.sheetLayer.paintSheet(ctx, map);
-    return { canvas, ratio };
+    YS.villageLayer.paintVillage(ctx, map, venue);
+    YS.sheetLayer.paintSheet(ctx, map, venue);
+    return { canvas, ratio, venue: venue.id };
+  }
+
+  /** The app's backdrop, sewn again only when the venue or the screen changes. */
+  function ensureBackdrop(app, venue) {
+    if (!app.backdrop || app.backdrop.venue !== venue.id) app.backdrop = buildBackdrop(app.view, venue);
+    return app.backdrop;
   }
 
   /** Copies the strip under the camera onto the screen. */
@@ -36,5 +42,5 @@
     ctx.drawImage(canvas, left * ratio, 0, view.width * ratio, view.height * ratio, 0, 0, view.width, view.height);
   }
 
-  YS.backdrop = Object.freeze({ buildBackdrop, drawBackdrop });
+  YS.backdrop = Object.freeze({ ensureBackdrop, drawBackdrop });
 })((globalThis.YS = globalThis.YS || {}));

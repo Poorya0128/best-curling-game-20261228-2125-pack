@@ -13,10 +13,13 @@
     banners.big = { text, color, age: 0, life: seconds };
   }
 
-  /** A short word that pops up at a point on the sheet (metres). */
-  function shout(banners, text, x, y, color = PALETTE.snow) {
+  /**
+   * A short word that pops up at a point on the sheet (metres). A `loud` one is
+   * bigger and sits on a felt starburst of that colour.
+   */
+  function shout(banners, text, x, y, color = PALETTE.snow, loud = null) {
     banners.shouts = banners.shouts.filter((item) => item.text !== text);
-    banners.shouts.push({ text, x, y, color, age: 0, life: 1.4 });
+    banners.shouts.push({ text, x, y, color, loud, age: 0, life: loud ? 1.7 : 1.4 });
   }
 
   function updateBanners(banners, dt) {
@@ -46,15 +49,31 @@
     write(ctx, text, x, y - cell * 3.5, cell, PALETTE.snow, { align: 'center' });
   }
 
+  function starburst(ctx, x, y, width, height, color) {
+    const points = [];
+    for (let i = 0; i < 28; i++) {
+      const angle = (i / 28) * Math.PI * 2;
+      const spike = i % 2 ? 0.78 : 1.16;
+      points.push([x + Math.cos(angle) * width * spike, y + Math.sin(angle) * height * spike]);
+    }
+    patch(ctx, (c) => polygon(c, points), color, { shadow: 6, stitch: 'rgba(255,255,255,0.85)' });
+  }
+
   /** Shouts sit on the ice, so they are drawn with the playfield. */
   function drawShouts(ctx, view, banners) {
     const { screenX, screenY } = YS.camera;
     for (const item of banners.shouts) {
       ctx.globalAlpha = Math.min(1, (item.life - item.age) * 3);
-      write(ctx, item.text, screenX(view, item.x), screenY(view, item.y) - 30 - item.age * 16, 4.2, item.color, {
-        align: 'center',
-        shadow: '#1b2233',
-      });
+      const x = screenX(view, item.x);
+      const y = screenY(view, item.y) - 30 - item.age * 16;
+      if (item.loud) {
+        const pop = 0.65 + Math.min(1, item.age * 9) * 0.35;
+        const cell = 6.6 * pop;
+        starburst(ctx, x, y + cell * 3.5, widthOf(item.text, cell) * 0.62, cell * 7.4, item.loud);
+        write(ctx, item.text, x, y, cell, item.color, { align: 'center', shadow: '#1b2233' });
+      } else {
+        write(ctx, item.text, x, y, 4.2, item.color, { align: 'center', shadow: '#1b2233' });
+      }
     }
     ctx.globalAlpha = 1;
   }

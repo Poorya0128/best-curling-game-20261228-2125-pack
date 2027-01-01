@@ -1,31 +1,53 @@
-// The fair's badge frozen under the ice: a cross-stitched eight-point star with
-// a ring of little hearts of yarn, the way clubs set their crest into a sheet.
+// Each venue's crest frozen under the ice in cross-stitch, the way clubs set
+// their badge into a sheet: Tuft's daisy, Bobbin's star, Dame Purl's crown.
 (function (YS) {
   'use strict';
 
   const CELL = 8;
   const REACH = 12;
 
-  /** Colour of the stitch at grid square (column, row), or null for bare ice. */
-  function stitchAt(column, row) {
-    const x = Math.abs(column);
-    const y = Math.abs(row);
-    const long = Math.max(x, y);
-    const short = Math.min(x, y);
-    if (long <= 1) return '#b4313c';
-    // Axis points of the star, then the diagonal ones.
-    if (short <= Math.floor((9 - long) / 2) && long <= 9) return long > 5 ? '#2b5287' : '#3d8a84';
-    if (long - short <= 1 && long >= 3 && long <= 6) return '#b4313c';
+  const ring = (column, row, x, y, inner, outer) => {
     const radius = Math.hypot(column, row);
-    if (radius > REACH - 0.6 && radius <= REACH + 0.5) return (x + y) % 3 === 0 ? '#b4313c' : '#2b5287';
-    return null;
-  }
+    return radius > REACH - 0.6 && radius <= REACH + 0.5 ? ((x + y) % 3 === 0 ? inner : outer) : null;
+  };
 
-  function paintEmblem(ctx, cx, cy) {
+  /** Stitch colour at grid square (column, row) for each crest, or null. */
+  const CRESTS = {
+    star(column, row) {
+      const x = Math.abs(column);
+      const y = Math.abs(row);
+      const long = Math.max(x, y);
+      const short = Math.min(x, y);
+      if (long <= 1) return '#b4313c';
+      // Axis points of the star, then the diagonal ones.
+      if (short <= Math.floor((9 - long) / 2) && long <= 9) return long > 5 ? '#2b5287' : '#3d8a84';
+      if (long - short <= 1 && long >= 3 && long <= 6) return '#b4313c';
+      return ring(column, row, x, y, '#b4313c', '#2b5287');
+    },
+    daisy(column, row) {
+      const radius = Math.hypot(column, row);
+      if (radius <= 2.4) return '#e8930c';
+      // Eight rounded petals.
+      const petal = Math.abs(Math.cos(4 * Math.atan2(row, column)));
+      if (radius <= 3.5 + 6 * petal ** 0.5) return radius > 6.5 ? '#e0608a' : '#f08aa8';
+      return ring(column, row, Math.abs(column), Math.abs(row), '#e8930c', '#3f9c6a');
+    },
+    crown(column, row) {
+      const x = Math.abs(column);
+      if (row >= 3 && row <= 5 && x <= 7) return row === 4 && x % 3 === 0 ? '#1f8c93' : '#c9901f';
+      // Three points: a tall one in the middle and one at each side.
+      if (row < 3 && row >= -5 && (x <= (row + 5) / 2.6 || (x <= 7 && x >= 7 - (row + 3) / 2.2 && row >= -3))) return '#e0ac2e';
+      if ((row === -7 && x <= 1) || (row === -5 && x >= 6 && x <= 8)) return '#b4315c';
+      return ring(column, row, x, Math.abs(row), '#e0ac2e', '#33256f');
+    },
+  };
+
+  function paintEmblem(ctx, cx, cy, crest) {
+    const stitchAt = CRESTS[crest];
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineWidth = 2.6;
-    ctx.globalAlpha = 0.34;
+    ctx.globalAlpha = 0.42;
     for (let row = -REACH - 1; row <= REACH + 1; row++) {
       for (let column = -REACH - 1; column <= REACH + 1; column++) {
         const color = stitchAt(column, row);

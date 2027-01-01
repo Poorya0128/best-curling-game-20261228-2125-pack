@@ -10,11 +10,11 @@
   const TO = SHEET.backX + 0.8;
 
   function drawMinimap(ctx, view, x, y, width, world) {
-    const height = 36;
-    panel(ctx, x, y, width, height + 36);
-    caption(ctx, 'WHOLE SHEET', x + 14, y + 13, { size: 11, color: '#a9c9c6' });
+    const height = 42;
+    panel(ctx, x, y, width, height + 42);
+    caption(ctx, 'WHOLE SHEET', x + 14, y + 17, { size: 14, weight: 700, color: '#cfe3e0' });
     const left = x + 12;
-    const top = y + 24;
+    const top = y + 31;
     const sx = (wx) => left + ((wx - FROM) / (TO - FROM)) * (width - 24);
     const sy = (wy) => top + height / 2 + (wy / SHEET.halfWidth) * (height / 2);
     ctx.fillStyle = '#dcecf2';

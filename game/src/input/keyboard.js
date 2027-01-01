@@ -9,6 +9,7 @@
     KeyS: 'lighter',
     Enter: 'deliver',
     NumpadEnter: 'deliver',
+    KeyC: 'scissors',
     KeyM: 'mute',
     KeyH: 'help',
     Escape: 'pause',

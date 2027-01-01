@@ -43,6 +43,7 @@
       rematch() {
         click();
         if (app.tutorial) YS.tutorial.beginLesson(app, app.tutorial.index);
+        else if (app.ladderRung !== null) YS.ladder.startRung(app, app.ladderRung);
         else YS.turns.startMatch(app);
       },
       title() {
@@ -52,6 +53,22 @@
       continueMatch() {
         click();
         YS.turns.continueMatch(app);
+      },
+      ladder() {
+        click();
+        if (app.screen !== 'title') YS.showcase.setAttract(app);
+        app.screen = 'ladder';
+      },
+      playRung(index) {
+        click();
+        YS.ladder.startRung(app, index);
+      },
+      resetLadder() {
+        click();
+        YS.ladder.reset(app);
+      },
+      scissors() {
+        YS.snipping.toggle(app);
       },
       setGauge(value) {
         if (playerIsAiming(app)) app.aim.gauge = clamp(value, 0, 1);
@@ -83,7 +100,12 @@
   function bindInput(app, actions) {
     const { camera, widgets } = YS;
     const aimFromPointer = (pointer) => {
-      if (isOverIce(app, pointer.y)) actions.aimAt(camera.worldX(app.view, pointer.x), camera.worldY(app.view, pointer.y));
+      if (!isOverIce(app, pointer.y)) return;
+      const x = camera.worldX(app.view, pointer.x);
+      const y = camera.worldY(app.view, pointer.y);
+      // With the scissors out, the pointer picks a strand instead of aiming.
+      if (app.cutting) YS.snipping.hover(app, x, y);
+      else actions.aimAt(x, y);
     };
     const wake = () => YS.synth.wakeSynth(app.synth);
 
@@ -104,11 +126,12 @@
           hit.action(pointer.x);
         } else if (isOverIce(app, pointer.y)) {
           aimFromPointer(pointer);
-          actions.deliver();
+          if (app.cutting) YS.snipping.snip(app);
+          else actions.deliver();
         }
       },
       wheel: (direction) => actions.nudgeGauge(-direction * 0.025),
-      alternate: () => actions.flipHandle(),
+      alternate: () => (app.cutting ? actions.scissors() : actions.flipHandle()),
     });
 
     const keys = {
@@ -118,14 +141,18 @@
       lighter: () => actions.nudgeGauge(-0.02),
       deliver: () => {
         if (app.screen === 'title' && !app.overlay) actions.start('cpu');
+        else if (app.cutting) YS.snipping.snip(app);
         else if (app.phase === 'reveal' && app.reveal.applied) actions.continueMatch();
         else actions.deliver();
       },
+      scissors: () => actions.scissors(),
       mute: () => actions.mute(),
       help: () => {
         app.overlay = app.overlay === 'help' ? null : 'help';
       },
       pause: () => {
+        if (app.cutting) return actions.scissors();
+        if (app.screen === 'ladder') return actions.title();
         if (app.screen !== 'match' || app.phase === 'done') return;
         app.overlay = app.overlay ? null : 'pause';
       },

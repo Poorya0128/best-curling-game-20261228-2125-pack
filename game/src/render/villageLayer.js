@@ -1,5 +1,5 @@
-// The winter fair around the sheet, sewn once: quilted ground, snow banks,
-// pines, cottages, stalls, bunting and balls of yarn.
+// The world around the sheet, sewn once: quilted ground, snow banks and the
+// grandstand of every venue, and the dusk fair's cottages, stalls and yarn.
 (function (YS) {
   'use strict';
 
@@ -7,11 +7,11 @@
   const { PALETTE, patch, polygon, circle, roundedRect, stitches, button } = YS.felt;
 
   const STAND = Object.freeze({ from: 3.08, to: 4.42, rows: Object.freeze([3.46, 4.04]) });
+  const STAND_CLOTH = Object.freeze({ meadow: '#6fa8a0', fair: '#5b3a4e', moonlit: '#2a1c4d' });
 
-  function paintGround(ctx, map, random) {
-    ctx.fillStyle = PALETTE.spruce;
+  function paintGround(ctx, map, venue, random) {
+    ctx.fillStyle = venue.ground;
     ctx.fillRect(0, 0, map.width, map.height);
-    const shades = ['#1f4a47', '#153235', '#24503f', '#1c3f4d', '#2c3a52'];
     // Irregular quilt squares, each sewn to its neighbour.
     const cell = 96;
     for (let row = -1; row * cell < map.height + cell; row++) {
@@ -24,14 +24,14 @@
           [x + cell + jitter(), y + cell + jitter()],
           [x + jitter(), y + cell + jitter()],
         ];
-        patch(ctx, (c) => polygon(c, corners), random.pick(shades), { shadow: 2 });
-        stitches(ctx, [corners[0], corners[1], corners[2]], 'rgba(246,240,226,0.20)', 1.5);
+        patch(ctx, (c) => polygon(c, corners), random.pick(venue.quilt), { shadow: 2 });
+        stitches(ctx, [corners[0], corners[1], corners[2]], venue.quiltStitch, 1.5);
       }
     }
   }
 
   /** A scalloped snow bank along one rail; direction points away from the ice. */
-  function paintDrift(ctx, map, edge, direction, random) {
+  function paintDrift(ctx, map, edge, direction, color, random) {
     const base = edge + direction * 14;
     const crest = [[-40, base]];
     for (let x = -40; x < map.width + 60; x += random.range(38, 74)) {
@@ -49,7 +49,7 @@
       c.lineTo(crest[crest.length - 1][0], base);
       c.closePath();
     };
-    patch(ctx, trace, '#e9e6da', { shadow: 5, stitch: 'rgba(90,120,140,0.55)' });
+    patch(ctx, trace, color, { shadow: 5, stitch: 'rgba(90,120,140,0.55)' });
   }
 
   function paintPine(ctx, x, y, size, color) {
@@ -175,14 +175,14 @@
   }
 
   /** Felt benches behind the far end board, where the keenest watch from. */
-  function paintGrandstand(ctx, map) {
+  function paintGrandstand(ctx, map, venue) {
     const left = map.px(STAND.from);
     const top = map.py(-SHEET.halfWidth) - 16;
     const height = map.py(SHEET.halfWidth) + 16 - top;
     const width = (STAND.to - STAND.from) * map.s;
-    patch(ctx, (c) => roundedRect(c, left, top, width, height, 12), '#5b3a4e', { shadow: 8, stitch: 'rgba(246,240,226,0.6)' });
+    patch(ctx, (c) => roundedRect(c, left, top, width, height, 12), STAND_CLOTH[venue.id], { shadow: 8, stitch: 'rgba(246,240,226,0.6)' });
     for (const x of STAND.rows) {
-      patch(ctx, (c) => roundedRect(c, map.px(x) - 20, top + 10, 40, height - 20, 7), PALETTE.walnut, { shadow: 4 });
+      patch(ctx, (c) => roundedRect(c, map.px(x) - 20, top + 10, 40, height - 20, 7), venue.rail, { shadow: 4 });
       for (let y = top + 44; y < top + height - 12; y += 52) {
         stitches(ctx, [[map.px(x) - 17, y], [map.px(x) + 17, y]], 'rgba(255,220,180,0.4)', 2);
       }
@@ -197,19 +197,16 @@
         c.arc(edge, y + 17, 17, -Math.PI / 2, Math.PI / 2, true);
         c.lineTo(edge + 40, y + 34);
         c.closePath();
-      }, i % 2 ? PALETTE.snow : PALETTE.crimson, { shadow: 4 });
+      }, i % 2 ? PALETTE.snow : venue.railTrim, { shadow: 4 });
     }
   }
 
-  function paintVillage(ctx, map) {
-    const random = YS.random.createRandom(23);
+  /** The dusk fair: a street of cottages, stalls and pines under bunting. */
+  function fairStreet(ctx, map, random) {
     const top = map.py(-SHEET.halfWidth);
-    const bottom = map.py(SHEET.halfWidth);
-    paintGround(ctx, map, random);
     const greens = [PALETTE.moss, '#3a7a58', '#285c52', '#41705f'];
     const walls = [PALETTE.crimson, PALETTE.plum, PALETTE.denim, '#c9742f'];
     const roofs = [PALETTE.ink, '#7a3a2c', '#33466b'];
-    // Behind the upper rail: a street of cottages, stalls and pines.
     let slot = 0;
     for (let x = 40; x < map.width; x += random.range(92, 128), slot++) {
       const foot = top - 44;
@@ -220,11 +217,13 @@
         paintPine(ctx, x + 22, foot + 6, random.range(40, 66), random.pick(greens));
       }
     }
-    paintDrift(ctx, map, top - 17, -1, random);
-    paintBunting(ctx, map, 6);
-    // In front of the lower rail: pines, yarn baskets and snowballs.
-    paintDrift(ctx, map, bottom + 17, 1, random);
-    slot = 0;
+  }
+
+  /** In front of the lower rail: pines, yarn baskets and needles. */
+  function fairForeground(ctx, map, random) {
+    const bottom = map.py(SHEET.halfWidth);
+    const greens = [PALETTE.moss, '#3a7a58', '#285c52', '#41705f'];
+    let slot = 0;
     for (let x = 70; x < map.width; x += random.range(150, 230), slot++) {
       const y = bottom + 68 + random.range(-6, 16);
       if (slot % 2) {
@@ -234,7 +233,22 @@
         paintPine(ctx, x + 38, y + 48, random.range(38, 56), random.pick(greens));
       }
     }
-    paintGrandstand(ctx, map);
+  }
+
+  const DRIFT = Object.freeze({ meadow: '#ffffff', fair: '#e9e6da', moonlit: '#aebbe0' });
+
+  function paintVillage(ctx, map, venue) {
+    const random = YS.random.createRandom(23);
+    const top = map.py(-SHEET.halfWidth);
+    const bottom = map.py(SHEET.halfWidth);
+    const scenery = { meadow: YS.meadowScenery, moonlit: YS.nightScenery }[venue.id] || { street: fairStreet, foreground: fairForeground };
+    paintGround(ctx, map, venue, random);
+    scenery.street(ctx, map, random);
+    paintDrift(ctx, map, top - 17, -1, DRIFT[venue.id], random);
+    if (venue.id !== 'moonlit') paintBunting(ctx, map, 6);
+    paintDrift(ctx, map, bottom + 17, 1, DRIFT[venue.id], random);
+    scenery.foreground(ctx, map, random);
+    paintGrandstand(ctx, map, venue);
     for (let i = 0; i < map.width / 14; i++) {
       const y = random.next() < 0.5 ? random.range(0, top - 30) : random.range(bottom + 30, map.height);
       circle(ctx, random.range(0, map.width), y, random.range(0.8, 2.4));

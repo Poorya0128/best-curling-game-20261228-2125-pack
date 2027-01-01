@@ -47,6 +47,10 @@
     app.screen = 'title';
     app.overlay = null;
     app.tutorial = null;
+    app.ladderRung = null;
+    app.cutting = null;
+    app.snip = null;
+    app.impact = YS.impact.createImpact();
     app.delivery = null;
     app.reveal = null;
     app.phase = 'idle';

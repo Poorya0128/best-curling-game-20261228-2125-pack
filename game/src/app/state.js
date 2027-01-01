@@ -10,6 +10,7 @@
       ctx: canvas.getContext('2d'),
       view: YS.camera.createView(),
       drama: null,
+      impact: YS.impact.createImpact(),
       backdrop: null,
       ui: YS.widgets.createUi(),
       synth: YS.synth.createSynth(),
@@ -37,6 +38,12 @@
       twangs: new Map(),
       reveal: null,
       tutorial: null,
+      // Which ladder rung is being played (null outside the tournament).
+      ladderRung: null,
+      ladderWon: 0,
+      // The player's armed scissors, and the computer's cut in progress.
+      cutting: null,
+      snip: null,
       cheer: 0,
       effort: 0,
       time: 0,

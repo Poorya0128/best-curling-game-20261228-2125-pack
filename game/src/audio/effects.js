@@ -42,8 +42,18 @@
   function twang(synth, speed) {
     const pitch = 170 + Math.min(3, speed) * 45;
     const level = Math.min(0.35, 0.1 + speed * 0.1);
-    tone(synth, { type: 'triangle', from: pitch * 1.35, to: pitch, peak: level, length: 0.7 });
+    tone(synth, { type: 'triangle', from: pitch * 1.35, to: pitch, peak: level, length: 0.9 });
     tone(synth, { type: 'sine', from: pitch * 2.72, to: pitch * 2, peak: level * 0.4, length: 0.35 });
+    // The wobble of a strand still shaking, and the thump behind it.
+    for (let i = 1; i < 5; i++) tone(synth, { type: 'triangle', from: pitch * (1.18 - i * 0.03), to: pitch * 0.94, peak: level / (i + 1.4), length: 0.18, delay: i * 0.085 });
+    tone(synth, { from: 92, to: 46, peak: level, length: 0.3 });
+  }
+
+  /** Two blades closing. */
+  function snip(synth) {
+    hiss(synth, { filter: 'highpass', frequency: 4200, peak: 0.45, length: 0.05 });
+    hiss(synth, { filter: 'highpass', frequency: 5200, peak: 0.5, length: 0.06, delay: 0.09 });
+    tone(synth, { type: 'square', from: 1900, to: 1200, peak: 0.08, length: 0.07, delay: 0.09 });
   }
 
   function snap(synth) {
@@ -72,5 +82,5 @@
 
   const thud = (synth) => hiss(synth, { filter: 'lowpass', frequency: 300, peak: 0.4, length: 0.25 });
 
-  YS.effects = Object.freeze({ slide, brush, clack, twang, snap, tie, cheer, chime, click, thud });
+  YS.effects = Object.freeze({ slide, brush, clack, twang, snap, snip, tie, cheer, chime, click, thud });
 })((globalThis.YS = globalThis.YS || {}));

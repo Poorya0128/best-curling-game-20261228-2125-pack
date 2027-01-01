@@ -27,22 +27,32 @@
       particles.chips(app.particles, event.x, event.y, event.speed);
       YS.wearLayer.markImpact(app.wear, event.x, event.y, event.speed);
       if (event.speed > 2) {
+        YS.impact.jolt(app.impact, event.speed * 2.5);
         app.cheer = Math.max(app.cheer, 0.8);
         shout(app.banners, 'CRACK!', event.x, event.y, '#ffe08a');
       }
     },
     twang(app, event) {
       effects.twang(app.synth, event.speed);
-      app.twangs.set(event.key, 0.7);
-      shout(app.banners, 'TWANG!', event.x + 0.9, event.y - 1.05, YS.config.TEAMS[event.team].light);
-      if (event.speed > 0.9) YS.dramaCamera.lean(app.drama, event.x, event.y);
+      app.twangs.set(event.key, 0.9);
+      const { light, dark } = YS.config.TEAMS[event.team];
+      const hard = event.speed > 0.9;
+      shout(app.banners, 'TWANG!', event.x + 1.05, event.y - 1.1, hard ? '#ffffff' : light, hard ? dark : null);
+      particles.fibres(app.particles, event.x, event.y, event.team, Math.round(12 + event.speed * 26));
+      YS.impact.jolt(app.impact, 2 + event.speed * 5);
+      if (hard) {
+        YS.impact.strike(app.impact, event.x, event.y, event.team, Math.min(1.2, event.speed / 1.6));
+        YS.dramaCamera.lean(app.drama, event.x, event.y);
+      }
     },
     snap(app, event) {
       effects.snap(app.synth);
-      particles.fibres(app.particles, event.x, event.y, event.team);
+      particles.fibres(app.particles, event.x, event.y, event.team, 110);
+      YS.impact.jolt(app.impact, 16);
+      YS.impact.strike(app.impact, event.x, event.y, event.team, 1.15);
       leaveLint(app, event);
       app.cheer = Math.max(app.cheer, 1.2);
-      shout(app.banners, 'SNAP!', event.x + 0.9, event.y - 1.05, '#ffffff');
+      shout(app.banners, 'SNAP!', event.x + 1.05, event.y - 1.1, '#ffffff', YS.config.TEAMS[event.team].dark);
       YS.dramaCamera.lean(app.drama, event.x, event.y);
     },
     out(app, event) {
@@ -60,5 +70,5 @@
     }
   }
 
-  YS.throwEvents = Object.freeze({ reactToEvents });
+  YS.throwEvents = Object.freeze({ reactToEvents, leaveLint });
 })((globalThis.YS = globalThis.YS || {}));

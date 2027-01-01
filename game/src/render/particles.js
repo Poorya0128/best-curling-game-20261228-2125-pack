@@ -37,8 +37,8 @@
 
   const frost = (system, x, y, effort) => burst(system, 'frost', x, y, Math.ceil(effort * 3), { speed: 0.9, life: 0.7 });
   const chips = (system, x, y, force) => burst(system, 'frost', x, y, Math.min(50, 8 + force * 14), { speed: 0.6 + force * 0.5 });
-  const fibres = (system, x, y, team) =>
-    burst(system, 'fibre', x, y, 34, { speed: 2.2, life: 1.3, colors: [TEAMS[team].color, TEAMS[team].light, '#ffffff'] });
+  const fibres = (system, x, y, team, count = 60) =>
+    burst(system, 'fibre', x, y, count, { speed: 3, life: 1.5, colors: [TEAMS[team].color, TEAMS[team].light, '#ffffff'] });
   const confetti = (system, x, y, team) =>
     burst(system, 'confetti', x, y, 70, { speed: 2.6, life: 2.2, colors: [TEAMS[team].color, TEAMS[team].light, '#f6f0e2', '#4fa6a0'] });
 

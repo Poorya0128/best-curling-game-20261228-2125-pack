@@ -48,6 +48,8 @@
     const lesson = LESSONS[index];
     app.screen = 'match';
     app.overlay = null;
+    app.ladderRung = null;
+    app.cutting = null;
     app.tutorial = { index, result: null };
     app.match = YS.match.createMatch({ ends: 1, stonesPerTeam: 8, firstHammer: 1 });
     if (lesson.setup) lesson.setup(app.match);
@@ -79,17 +81,17 @@
     const lesson = LESSONS[index];
     const x = 16;
     const y = app.view.midY - 246;
-    const height = result ? 196 : 138;
-    panel(ctx, x, y, 336, height, '#1d4a4e');
-    YS.stitchFont.write(ctx, `LESSON ${index + 1} OF ${LESSONS.length}`, x + 18, y + 13, 2.2, '#ffe08a');
-    YS.stitchFont.write(ctx, lesson.title, x + 18, y + 36, 2.6, '#ffffff');
-    lesson.lines.forEach((line, row) => caption(ctx, line, x + 18, y + 72 + row * 20, { size: 15 }));
+    const height = result ? 214 : 152;
+    panel(ctx, x, y, 372, height, '#1d4a4e');
+    YS.stitchFont.write(ctx, `LESSON ${index + 1} OF ${LESSONS.length}`, x + 18, y + 13, 2.6, '#ffe08a');
+    YS.stitchFont.write(ctx, lesson.title, x + 18, y + 39, 2.9, '#ffffff');
+    lesson.lines.forEach((line, row) => caption(ctx, line, x + 18, y + 80 + row * 23, { size: 17 }));
     if (!result) return;
     const passed = result === 'passed';
     const last = index === LESSONS.length - 1;
-    YS.stitchFont.write(ctx, passed ? 'WELL SEWN!' : 'NOT QUITE', x + 18, y + 136, 2.6, passed ? '#9fe0b0' : '#ff9d94');
+    YS.stitchFont.write(ctx, passed ? 'WELL SEWN!' : 'NOT QUITE', x + 18, y + 160, 2.9, passed ? '#9fe0b0' : '#ff9d94');
     const label = passed ? (last ? 'PLAY' : 'NEXT') : 'AGAIN';
-    feltButton(ctx, ui, x + 200, y + 142, 118, 40, label, () => {
+    feltButton(ctx, ui, x + 232, y + 158, 122, 44, label, () => {
       if (!passed) beginLesson(app, index);
       else if (last) actions.title();
       else beginLesson(app, index + 1);

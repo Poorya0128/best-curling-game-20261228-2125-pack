@@ -11,6 +11,7 @@
   function drawCurlers(ctx, app) {
     const { view } = app;
     if (app.phase === 'aim' || app.phase === 'cpuAim') {
+      if (app.cutting) return;
       const team = YS.match.teamToThrow(app.match);
       YS.figures.drawSkip(ctx, camera.screenX(view, app.aim.x), camera.screenY(view, app.aim.y), team, app.time);
       return;
@@ -39,7 +40,7 @@
   }
 
   function drawGuide(ctx, app) {
-    if (app.phase !== 'aim' && app.phase !== 'cpuAim') return;
+    if (app.cutting || (app.phase !== 'aim' && app.phase !== 'cpuAim')) return;
     const shot = YS.turns.shotFromAim(app.aim);
     const team = YS.match.teamToThrow(app.match);
     // The lessons show more of the path than a match does.
@@ -53,36 +54,44 @@
 
   function drawHeader(ctx, app, actions) {
     const { view, ui } = app;
-    panel(ctx, 12, 9, 226, 66, '#1d4a4e');
-    YS.stitchFont.write(ctx, 'YARNSPIEL', 125, 20, 3.4, '#f6f0e2', { align: 'center' });
-    const opponent = app.tutorial ? 'learning the yarn' : app.options.mode === 'cpu' ? `you  vs  ${YS.skips.skipById(app.options.skip).name}` : 'two players, one sheet';
-    caption(ctx, opponent, 125, 60, { size: 13, align: 'center', color: '#ffe08a' });
+    const venue = YS.venues.venueFor(app);
+    panel(ctx, 10, 6, 248, 86, venue.hud);
+    YS.stitchFont.write(ctx, 'YARNSPIEL', 134, 16, 3.8, '#f6f0e2', { align: 'center' });
+    const opponent = app.tutorial ? 'learning the yarn' : app.options.mode === 'cpu' ? `you vs ${YS.skips.skipById(app.options.skip).name}` : 'two players';
+    caption(ctx, opponent, 134, 56, { size: 17, weight: 700, align: 'center', color: '#ffe08a' });
+    caption(ctx, app.ladderRung === null ? venue.name : YS.ladder.RUNGS[app.ladderRung].title, 134, 76, { size: 14, align: 'center', color: '#cfe3e0' });
     const buttons = [
       ['MENU', actions.pause],
       ['HELP', actions.help],
       [app.synth.muted ? 'MUTED' : 'SOUND', actions.mute],
     ];
     buttons.forEach(([label, action], index) => {
-      feltButton(ctx, ui, view.width - 290 + index * 94, 14, 86, 36, label, action, { cell: 2.3 });
+      feltButton(ctx, ui, view.width - 112, 10 + index * 40, 102, 33, label, action, { cell: 2.6 });
     });
   }
 
   function drawFooter(ctx, app, actions) {
     const { view, ui } = app;
-    const bottom = view.height - 78;
-    YS.minimap.drawMinimap(ctx, view, 12, bottom, 262, shownWorld(app));
-    const gaugeX = view.width / 2 - 184;
+    const bottom = view.height - 90;
+    const { controlsPanel } = YS;
+    YS.minimap.drawMinimap(ctx, view, 10, bottom, 230, shownWorld(app));
+    const gaugeX = view.width / 2 - 256;
     const computer = isComputerTurn(app);
     if (app.phase === 'pan' || app.phase === 'slide' || app.phase === 'settle') {
       const stone = app.delivery && YS.turns.deliveredStone(app);
       // Release speeds run to about 4 m/s.
       const pace = stone ? Math.min(1, YS.stones.speedOf(stone) / 3.5) : 0;
-      YS.controlsPanel.drawEffort(ctx, gaugeX, bottom + 10, app.effort, !computer, pace, app.delivery ? app.delivery.team : 0);
+      controlsPanel.drawEffort(ctx, gaugeX, bottom, app.effort, !computer, pace, app.delivery ? app.delivery.team : 0);
     } else {
       const shut = computer || YS.tutorial.isWeightLocked(app);
       const idle = { setGauge: () => {}, flipHandle: () => {} };
-      YS.controlsPanel.drawGauge(ctx, ui, gaugeX, bottom + 10, app.aim.gauge, YS.match.teamToThrow(app.match), shut ? idle : actions);
-      YS.controlsPanel.drawHandle(ctx, ui, gaugeX - 134, bottom, app.aim.handle, computer ? idle : actions);
+      controlsPanel.drawGauge(ctx, ui, gaugeX, bottom, app.aim.gauge, YS.match.teamToThrow(app.match), shut ? idle : actions);
+      controlsPanel.drawHandle(ctx, ui, gaugeX - 132, bottom, app.aim.handle, computer ? idle : actions);
+    }
+    if (!app.tutorial) {
+      const team = app.delivery ? app.delivery.team : YS.match.isEndOver(app.match) ? app.match.hammer : YS.match.teamToThrow(app.match);
+      const usable = YS.snipping.canArm(app);
+      controlsPanel.drawScissors(ctx, ui, gaugeX + 390, bottom, YS.scissors.hasScissors(app.match, team), Boolean(app.cutting), usable, actions);
     }
     drawTurnCard(ctx, app, computer, bottom);
   }
@@ -91,27 +100,45 @@
     const { view, match } = app;
     const team = app.delivery ? app.delivery.team : YS.match.isEndOver(match) ? match.hammer : YS.match.teamToThrow(match);
     const number = Math.min(match.stonesPerTeam, match.stonesPerTeam - YS.match.stonesLeft(match, team) + 1);
-    let title = `${TEAMS[team].name} - ${number}/${match.stonesPerTeam}`;
-    let hint = ['Click the ice to throw', 'Yarn ties team mates who rest close'];
-    if (computer) hint = [app.phase === 'think' ? `${YS.skips.skipById(app.options.skip).name} is reading the ice...` : `${YS.skips.skipById(app.options.skip).name} throws`, 'Hold F to fast-forward'];
+    let title = `${TEAMS[team].name} ${number}/${match.stonesPerTeam}`;
+    let hint = ['Click the ice to throw', 'Friends resting close are tied'];
+    const name = computer ? YS.skips.skipById(app.options.skip).name : '';
+    if (computer) hint = [app.phase === 'think' ? `${name} is reading...` : app.phase === 'cpuCut' ? `${name} cuts a strand!` : `${name} throws`, 'Hold F to fast-forward'];
+    else if (app.cutting) hint = ['Click a strand to cut it', 'C or right click: keep them'];
     else if (app.phase === 'slide' || app.phase === 'pan') hint = ['Scrub the mouse to sweep', 'Hold F to fast-forward'];
-    else if (YS.match.teamToThrow(match) === match.hammer) hint = ['Click the ice to throw', 'You hold the hammer'];
-    if (match.throwIndex < YS.config.RULES.freeGuardThrows && app.phase === 'aim' && !computer) hint[1] = 'Free guard zone is in force';
+    else if (match.end >= match.ends && YS.match.stonesLeft(match, team) === 1) hint = [team === match.hammer ? 'Last stone of the game!' : 'Your last stone', 'Make it count'];
+    else if (team === match.hammer) hint = ['Click the ice to throw', 'You hold the hammer'];
+    if (!app.cutting && match.throwIndex < YS.config.RULES.freeGuardThrows && app.phase === 'aim' && !computer) hint[1] = 'Free guard zone is on';
     const measuring = app.phase === 'reveal' || app.phase === 'done';
     if (measuring) {
       title = 'MEASURING';
-      hint = ['Closest stones count', 'Scoring gives up the hammer'];
+      hint = ['Closest stones count', 'Scoring passes the hammer'];
     }
-    YS.controlsPanel.drawTurnCard(ctx, view.width - 248, bottom, measuring ? null : team, title, hint);
+    YS.controlsPanel.drawTurnCard(ctx, view.width - 272, bottom, measuring ? null : team, title, hint);
+  }
+
+  function drawScissorsWork(ctx, app) {
+    if (app.snip && app.snip.age < 0.95) YS.scissorsArt.drawSnipping(ctx, app.view, app.snip.point, app.snip.age);
+    const point = app.cutting && app.cutting.key && YS.scissors.cutPoint(app.match.world, app.cutting.key);
+    if (point) YS.scissorsArt.drawSnipMark(ctx, app.view, point, app.time);
   }
 
   function drawPlayfield(ctx, app) {
     const { view } = app;
     const world = shownWorld(app);
+    const venue = YS.venues.venueFor(app);
+    const backdrop = YS.backdrop.ensureBackdrop(app, venue);
+    // Filled first, so a jolt never shows bare canvas at the edges.
+    ctx.fillStyle = venue.ground;
+    ctx.fillRect(0, 0, view.width, view.height);
     ctx.save();
+    const [shakeX, shakeY] = YS.impact.shakeOffset(app.impact, app.time);
+    ctx.translate(shakeX, shakeY);
     YS.dramaCamera.applyDrama(ctx, view, app.drama);
-    YS.backdrop.drawBackdrop(ctx, view, app.backdrop);
-    YS.spectators.drawSpectators(ctx, view, app.time, app.cheer);
+    YS.backdrop.drawBackdrop(ctx, view, backdrop);
+    YS.spectators.drawSpectators(ctx, view, app.time, app.cheer, venue);
+    YS.lighting.drawOverlight(ctx, view, venue, app.time);
+    YS.lighting.drawUnderlight(ctx, view, venue, app.time);
     YS.wearLayer.drawWear(ctx, view, app.wear);
     YS.trailLayer.drawTrail(ctx, view, app.trail, app.delivery ? 1 : 0.85);
     YS.yarnLayer.drawLint(ctx, view, app.lint);
@@ -119,10 +146,12 @@
     YS.yarnLayer.drawYarns(ctx, view, world, app.time, app.twangs, app.reveal ? 0.82 : 1);
     YS.stoneLayer.drawStones(ctx, view, world.stones);
     drawCurlers(ctx, app);
+    YS.impact.drawImpact(ctx, view, app.impact);
+    drawScissorsWork(ctx, app);
     YS.particles.drawParticles(ctx, view, app.particles);
     YS.banners.drawShouts(ctx, view, app.banners);
     ctx.restore();
-    YS.snowfall.drawSnow(ctx, view, app.time);
+    YS.snowfall.drawSnow(ctx, view, app.time, venue.snow);
   }
 
   function drawFrame(app, actions) {
@@ -132,6 +161,8 @@
     drawPlayfield(ctx, app);
     if (app.screen === 'title') {
       YS.menus.drawTitle(ctx, ui, view, app.options, actions);
+    } else if (app.screen === 'ladder') {
+      YS.ladderScreen.drawLadder(ctx, ui, view, app, actions);
     } else {
       if (app.reveal && app.overlay !== 'summary') {
         YS.scoringReveal.drawReveal(ctx, ui, view, app.reveal, app.match, app.names, actions.continueMatch);
@@ -144,7 +175,7 @@
     }
     if (app.overlay === 'help') YS.menus.drawHelp(ctx, ui, view, actions.closeOverlay);
     if (app.overlay === 'pause') YS.menus.drawPause(ctx, ui, view, actions);
-    if (app.overlay === 'summary') YS.menus.drawSummary(ctx, ui, view, app.match, app.names, actions);
+    if (app.overlay === 'summary') YS.menus.drawSummary(ctx, ui, view, app, actions);
   }
 
   YS.scene = Object.freeze({ drawFrame });

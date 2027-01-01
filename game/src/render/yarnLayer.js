@@ -114,6 +114,64 @@
   }
 
   /**
+   * What a drawn-back strand leaves to the eye: the line it came from, ghosts of
+   * itself on the way, and speed lines where it is about to fling the stone.
+   */
+  function drawStretch(ctx, view, yarn, byId) {
+    const deepest = Math.max(0, ...Object.values(yarn.contacts).map((contact) => contact.depth));
+    if (deepest < 0.12) return;
+    const bent = strandPoints(view, yarn, byId);
+    const from = bent[0];
+    const to = bent[bent.length - 1];
+    const { color, light } = TEAMS[yarn.team];
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.setLineDash([4, 10]);
+    ctx.strokeStyle = 'rgba(27,34,51,0.55)';
+    ctx.lineWidth = 4;
+    trace(ctx, [from, to]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const alpha = ctx.globalAlpha;
+    for (const [part, opacity] of [[0.38, 0.22], [0.68, 0.38]]) {
+      const ghost = bent.map(([x, y], index) => {
+        if (index === 0 || index === bent.length - 1) return [x, y];
+        const t = ((x - from[0]) * (to[0] - from[0]) + (y - from[1]) * (to[1] - from[1])) /
+          ((to[0] - from[0]) ** 2 + (to[1] - from[1]) ** 2 || 1);
+        const fx = from[0] + (to[0] - from[0]) * t;
+        const fy = from[1] + (to[1] - from[1]) * t;
+        return [fx + (x - fx) * part, fy + (y - fy) * part];
+      });
+      ctx.globalAlpha = alpha * opacity;
+      ctx.strokeStyle = light;
+      ctx.lineWidth = 7;
+      trace(ctx, ghost);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = alpha;
+    // Lines on the far side of the bend, longer the harder it is drawn.
+    for (const [x, y] of bent.slice(1, -1)) {
+      const midX = (from[0] + to[0]) / 2;
+      const midY = (from[1] + to[1]) / 2;
+      const length = Math.hypot(x - midX, y - midY) || 1;
+      const ux = (x - midX) / length;
+      const uy = (y - midY) / length;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3.5;
+      for (const side of [-2, -1, 0, 1, 2]) {
+        const sx = x + ux * 12 - uy * side * 11;
+        const sy = y + uy * 12 + ux * side * 11;
+        const reach = (26 - Math.abs(side) * 6) * (0.6 + deepest);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + ux * reach, sy + uy * reach);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  /**
    * `twangs` maps a yarn's stone pair to seconds left of wobble; `alpha` lets
    * the yarn fall back while the end is being measured.
    */
@@ -126,8 +184,10 @@
     for (const yarn of world.yarns) {
       if (!byId.get(yarn.a) || !byId.get(yarn.b)) continue;
       const ring = (twangs && twangs.get(YS.yarnPhysics.pairKey(yarn.a, yarn.b))) || 0;
-      const points = resample(strandPoints(view, yarn, byId), 7.5, ring * 9, time * 38);
-      drawStrand(ctx, points, yarn.team, 9.5, yarn.strain);
+      drawStretch(ctx, view, yarn, byId);
+      const points = resample(strandPoints(view, yarn, byId), 7.5, ring * 15, time * 38);
+      // A strand under load is drawn thinner, as if pulled taut.
+      drawStrand(ctx, points, yarn.team, 9.5 - Math.min(1, yarn.strain) * 2, yarn.strain);
       looped.set(yarn.a, yarn.team);
       looped.set(yarn.b, yarn.team);
     }
