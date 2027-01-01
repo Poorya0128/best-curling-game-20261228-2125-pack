@@ -67,7 +67,7 @@ Keep the source cleanly split with meaningful file and function names (physics, 
 5. Play a full match in the browser with your browser tool, using real mouse and keyboard input, and fix what breaks or feels weak.
 6. At least three visual critique rounds: take screenshots, open them and look, then judge them as a harsh judge choosing between yours and a very strong rival. Name the three weakest things and fix them. Also check each at thumbnail size.
 7. Choose the final screenshots so each tells something different: a dramatic sweep, a crowded tactical house, the twist at its peak, the scoring moment.
-8. Show me the screenshots and how to run the game. Do not submit anything; I will handle publishing and submission myself.
+8. Save the final game files into this same repository (the pack repository you started from), commit and push them. Then show me the screenshots and how to run the game. Do not submit anything to make.fun; I will handle submission myself.
 </workflow>
 
 <integrity>
