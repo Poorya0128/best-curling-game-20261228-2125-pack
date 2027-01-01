@@ -51,7 +51,7 @@
     app.phase = 'idle';
     app.banners = YS.banners.createBanners();
     YS.wearLayer.clearWear(app.wear);
-    replayMatch(app, 11, 14, { skip: 'bobbin' });
+    replayMatch(app, 9, 14, { skip: 'bobbin' });
     app.view.camX = YS.camera.HOUSE_X;
   }
 
