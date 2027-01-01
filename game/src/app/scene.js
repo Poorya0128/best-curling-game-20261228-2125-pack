@@ -116,7 +116,7 @@
     YS.trailLayer.drawTrail(ctx, view, app.trail, app.delivery ? 1 : 0.85);
     YS.yarnLayer.drawLint(ctx, view, app.lint);
     drawGuide(ctx, app);
-    YS.yarnLayer.drawYarns(ctx, view, world, app.time, app.twangs, app.reveal ? 0.6 : 1);
+    YS.yarnLayer.drawYarns(ctx, view, world, app.time, app.twangs, app.reveal ? 0.82 : 1);
     YS.stoneLayer.drawStones(ctx, view, world.stones);
     drawCurlers(ctx, app);
     YS.particles.drawParticles(ctx, view, app.particles);

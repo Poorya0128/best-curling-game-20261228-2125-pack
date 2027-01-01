@@ -12,7 +12,7 @@ const SHOTS = [
   ['4-house.jpg', 'house'],
 ];
 
-module.exports = async function capture(page, repository, quality = 82) {
+module.exports = async function capture(page, repository, quality = 80) {
   await page.setViewportSize({ width: 1280, height: 800 });
   for (const [file, scene] of SHOTS) {
     await page.goto(`file://${repository}/game/index.html`);

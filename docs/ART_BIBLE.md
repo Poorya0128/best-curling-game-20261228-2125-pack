@@ -17,7 +17,7 @@ strategic depth of the twist, and how well it can be executed here.
 
 ## The twist, in rules
 
-- After the stones stop, two stones of one team whose centres are within 1.35 m are tied
+- After the stones stop, two stones of one team whose centres are within 1.75 m are tied
   (two ties per stone at most, never through another stone or across another yarn).
 - A stone running into yarn bends it like a bowstring. Gentle weight is flung back;
   heavy weight stretches it until it snaps.

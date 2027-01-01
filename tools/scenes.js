@@ -80,12 +80,14 @@
 
   const SCENES = {
     sweep(app) {
-      buildEnd(app, 10);
-      holdThrow(app, draw(0.9, -0.5, 1, -16), (stone) => stone.x > -4.4);
+      // A computer match, second end: Cherry sweeps a draw up toward the guards.
+      YS.showcase.replayMatch(app, 9, 26, { skip: 'bobbin' });
+      holdThrow(app, draw(0.4, -0.3, 1, -16), (stone) => stone.x > -4.5);
     },
     house(app) {
-      buildEnd(app, 10);
-      app.aim = { x: 1.15, y: -1.3, handle: 1, gauge: 0.57 };
+      // Late in a second end, with both webs crowding the rings.
+      YS.showcase.replayMatch(app, 5, 29, { skip: 'bobbin' });
+      app.aim = { x: 1.3, y: 1.35, handle: -1, gauge: 0.56 };
       YS.state.setPhase(app, 'aim');
     },
     twang(app) {
