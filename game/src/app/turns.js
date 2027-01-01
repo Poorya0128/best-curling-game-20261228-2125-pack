@@ -22,9 +22,13 @@
     app.delivery = null;
     app.effort = 0;
     if (isComputerTurn(app)) {
+      // The skip borrows the broom; the player gets their own settings back.
+      app.playerAim = app.playerAim || Object.assign({}, app.aim);
       app.thinking = YS.planner.planShot(app.match, YS.skips.skipById(app.options.skip), app.random);
       setPhase(app, 'think');
     } else {
+      if (app.playerAim) Object.assign(app.aim, app.playerAim);
+      app.playerAim = null;
       setPhase(app, 'aim');
     }
   }

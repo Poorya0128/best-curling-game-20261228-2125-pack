@@ -10,7 +10,7 @@
   const GAUGE_WIDTH = 380;
 
   function drawGauge(ctx, ui, x, y, gauge, team, actions) {
-    const { ZONES, zoneName } = YS.weights;
+    const { ZONES, zoneName, restName } = YS.weights;
     panel(ctx, x - 14, y - 10, GAUGE_WIDTH + 28, 72);
     let from = 0;
     ZONES.forEach((zone, index) => {
@@ -31,7 +31,7 @@
     }, PALETTE.snow, { shadow: 2, texture: false });
     button(ctx, knob, y + 29, 10, TEAMS[team].color);
     YS.stitchFont.write(ctx, `WEIGHT: ${zoneName(gauge)}`, x, y - 2, 2.2, PALETTE.snow);
-    caption(ctx, 'wheel or W / S', x + GAUGE_WIDTH, y + 5, { size: 12, align: 'right', color: '#a9c9c6' });
+    caption(ctx, `${restName(gauge)}  (wheel, W/S)`, x + GAUGE_WIDTH, y + 5, { size: 12, align: 'right', color: '#cfe3e0' });
     // Dragging anywhere on the gauge sets the weight directly.
     region(ui, x - 6, y + 9, GAUGE_WIDTH + 12, 48, (pointerX) => actions.setGauge((pointerX - x) / GAUGE_WIDTH));
     ui.hits[ui.hits.length - 1].drag = true;

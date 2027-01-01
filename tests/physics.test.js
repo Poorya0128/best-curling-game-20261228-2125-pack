@@ -71,4 +71,6 @@ test('the weight gauge round-trips and names its zones', () => {
   assert.equal(weights.zoneName(0.1), 'Guard');
   assert.equal(weights.zoneName(0.5), 'Draw');
   assert.equal(weights.zoneName(0.95), 'Peel');
+  assert.equal(weights.restName(weights.gaugeForStop(0)), 'the button');
+  assert.equal(weights.restName(weights.gaugeForStop(-3)), 'guard');
 });

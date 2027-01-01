@@ -117,7 +117,8 @@
       heavier: () => actions.nudgeGauge(0.02),
       lighter: () => actions.nudgeGauge(-0.02),
       deliver: () => {
-        if (app.phase === 'reveal' && app.reveal.applied) actions.continueMatch();
+        if (app.screen === 'title' && !app.overlay) actions.start('cpu');
+        else if (app.phase === 'reveal' && app.reveal.applied) actions.continueMatch();
         else actions.deliver();
       },
       mute: () => actions.mute(),

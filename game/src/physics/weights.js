@@ -27,6 +27,18 @@
     { to: 1.01, name: 'Peel' },
   ];
 
+  // Where an unswept stone of a given weight comes to rest, in skip's words.
+  const RESTS = [
+    [-4, 'long guard'],
+    [-2.1, 'guard'],
+    [-0.7, 'top of the house'],
+    [0.5, 'the button'],
+    [1.85, 'back of the house'],
+    [6, 'taps one back'],
+    [15, 'clears one stone'],
+    [Infinity, 'clears everything'],
+  ];
+
   function interpolate(table, value, from, to) {
     for (let i = 1; i < table.length; i++) {
       const low = table[i - 1];
@@ -43,6 +55,7 @@
   const speedForStop = (stopX) => Math.sqrt(2 * ICE.friction * Math.max(0.5, stopX - SHEET.releaseX));
   const stopForSpeed = (speed) => SHEET.releaseX + (speed * speed) / (2 * ICE.friction);
   const zoneName = (gauge) => ZONES.find((zone) => gauge < zone.to).name;
+  const restName = (gauge) => RESTS.find(([limit]) => stopForGauge(gauge) < limit)[1];
 
   /** A stone released at the near hog line toward the broom at (aimX, aimY). */
   function releaseStone(id, team, shot) {
@@ -76,6 +89,7 @@
     speedForStop,
     stopForSpeed,
     zoneName,
+    restName,
     releaseStone,
     tracePath,
   });

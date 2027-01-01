@@ -23,6 +23,7 @@
       phase: 'idle',
       phaseAge: 0,
       aim: { x: 0, y: 0, handle: 1, gauge: 0.5 },
+      playerAim: null,
       delivery: null,
       events: [],
       eventCursor: 0,
