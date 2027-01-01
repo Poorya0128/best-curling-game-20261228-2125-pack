@@ -1,0 +1,45 @@
+// The three computer skips. Error figures are one standard deviation: metres of
+// broom position and metres of stopping distance.
+(function (YS) {
+  'use strict';
+
+  const SKIPS = Object.freeze([
+    Object.freeze({
+      id: 'tuft',
+      name: 'Tuft',
+      blurb: 'Keen beginner. Draws and hopes.',
+      lineError: 0.22,
+      weightError: 1.1,
+      considers: 14,
+      pickFrom: 4,
+      robustness: 0,
+      sweeps: 0.45,
+    }),
+    Object.freeze({
+      id: 'bobbin',
+      name: 'Bobbin',
+      blurb: 'Club regular. Guards, freezes, takes out.',
+      lineError: 0.09,
+      weightError: 0.5,
+      considers: 44,
+      pickFrom: 2,
+      robustness: 0,
+      sweeps: 0.85,
+    }),
+    Object.freeze({
+      id: 'purl',
+      name: 'Dame Purl',
+      blurb: 'Champion. Builds walls and cuts yours.',
+      lineError: 0.025,
+      weightError: 0.16,
+      considers: 200,
+      pickFrom: 1,
+      robustness: 6,
+      sweeps: 1,
+    }),
+  ]);
+
+  const skipById = (id) => SKIPS.find((skip) => skip.id === id) || SKIPS[1];
+
+  YS.skips = Object.freeze({ SKIPS, skipById });
+})((globalThis.YS = globalThis.YS || {}));

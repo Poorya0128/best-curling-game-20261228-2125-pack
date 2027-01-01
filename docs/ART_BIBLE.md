@@ -1,0 +1,61 @@
+# Yarnspiel — concept choice and art bible
+
+*A bonspiel at a hand-stitched winter fair, where your stones hold hands.*
+
+## Concepts considered
+
+Each was scored 1-10 on: striking as a still image, distance from other entries,
+strategic depth of the twist, and how well it can be executed here.
+
+| Concept | World and art style | Twist | Still | Distance | Depth | Craft | Total |
+|---|---|---|---|---|---|---|---|
+| **Yarnspiel** | Felt applique village, running stitch | Team mates resting close are tied by yarn that bounces draws and snaps under hits | 9 | 9 | 9 | 8 | **35** |
+| Meridian | Frozen town-square clock | The house turns one notch after every throw | 8 | 6 | 8 | 8 | 30 |
+| Glazier's Sheet | Stained-glass cathedral floor | Coloured light pins stones of that colour | 9 | 7 | 6 | 7 | 29 |
+| Gilt Screen | Japanese gold-leaf folding screen | One fan gust per end | 9 | 7 | 5 | 7 | 28 |
+| Bruegel's Pond | Painted winter village | Skaters cross the sheet on a timetable | 8 | 8 | 5 | 6 | 27 |
+
+## The twist, in rules
+
+- After the stones stop, two stones of one team whose centres are within 1.35 m are tied
+  (two ties per stone at most, never through another stone or across another yarn).
+- A stone running into yarn bends it like a bowstring. Gentle weight is flung back;
+  heavy weight stretches it until it snaps.
+- A tied stone that is struck swings on its tether; a hard enough hit breaks the tie.
+- A snapped pair cannot be tied again until the next end.
+- Scoring, hammer, hog line and free guard zone are ordinary curling.
+
+## Palette
+
+| Name | Hex | Use |
+|---|---|---|
+| Spruce Night | `#183B3C` | ground felt around the sheet |
+| Deep Loden | `#102A2E` | shadows, HUD backing |
+| Snow Wool | `#F6F0E2` | snow drifts, stitches, type |
+| Glacier | `#DDEDF3` | ice |
+| Indigo Denim | `#2B5287` | 12-foot ring |
+| Teal Flannel | `#4E9C98` | 4-foot ring |
+| Cherry | `#D8383F` | team Cherry: stones, yarn, sweepers |
+| Marigold | `#F5B321` | team Marigold: stones, yarn, sweepers |
+| Walnut | `#6E4530` | rails, buttons, broom handles |
+| Ember | `#F08A3C` | windows, bonfire |
+
+Cool colours belong to the ice and rings; warm colours belong to the teams and the crowd,
+so the two teams read at thumbnail size.
+
+## Type
+
+A 5x7 cross-stitch alphabet drawn in code for the title, scoreboard and call-outs.
+Small captions use the system's rounded sans.
+
+## Materials and light
+
+- Felt: fibre noise, cut edges, running stitch inset from the edge, soft drop shadow.
+- Ice: pebble grain, pale reflections of the surroundings, scratches that gather over an end.
+- Stones: speckled granite, felt cap in the team colour, handle that turns with the rotation.
+- Yarn: two-ply twist with its own shadow; frays when over-stretched.
+- Light: low warm sun from the upper left; shadows fall down and to the right.
+
+## Signature
+
+Taut two-ply yarn strung between stones, bent into a V by the stone running into it.
