@@ -55,7 +55,8 @@ Small captions use the system's rounded sans.
 - Ice: pebble grain, pale reflections of the surroundings, scratches that gather over an end.
 - Stones: speckled granite, felt cap in the team colour, handle that turns with the rotation.
 - Yarn: two-ply twist with its own shadow; frays when over-stretched.
-- Light: low warm sun from the upper left; shadows fall down and to the right.
+- Light: low warm sun from the upper left; shadows fall down and to the right. Each stone
+  sits on a soft glow of its team colour, so it reads against any ice.
 
 ## Venues
 
@@ -64,6 +65,10 @@ Small captions use the system's rounded sans.
 | Mitten Meadow | Tuft | warm morning sun | mint and butter quilt, birches, snowmen, red barn | children in earflaps and big pom-poms | daisy |
 | The Bobbin Fair | Bobbin | winter dusk | spruce quilt, cottages, stalls, bunting | bobble hats | eight-point star |
 | Purl's Moonlit Rink | Dame Purl | moonlight and braziers | indigo quilt, button moon, sewn stars, manor | top hats, fur collars, pennants | crown |
+| The Sewing Table | two players | one warm lamp | walnut planks, spools, thimbles, pincushion, tape measure, embroidery-hoop house | a sewing circle in buns and spectacles | button |
+
+Each venue lights its house and lets the far ice fall into its own shade (cool teal at the fair,
+deep blue at the gala, warm brown under the lamp), with a vignette at the frame's corners.
 
 ## Signature
 

@@ -107,7 +107,7 @@
       snow: '#ffe9c2',
       light: null,
       hoop: true,
-      stage: { shade: '40,18,6', dim: 0.36, vignette: 0.5, glow: '255,210,140,0.2' },
+      stage: { shade: '96,58,24', dim: 0.24, vignette: 0.46, glow: '255,210,140,0.2' },
       crowd: Object.freeze({
         coats: ['#3e6f9e', '#b5476b', '#2f6b52', '#c9742f', '#6d3b67', '#e0c7a0'],
         hats: ['#6b3e26', '#2d2a2a', '#c9a06a', '#a05a2c', '#d8d2c8'],

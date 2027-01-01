@@ -3,6 +3,10 @@
 (function (YS) {
   'use strict';
 
+  /** Seconds after the stone rests until the unswept ghost is gone, and how long it takes to fade. */
+  const GHOST_GONE = 2.2;
+  const GHOST_FADE = 0.8;
+
   function createTrail() {
     return { points: [], team: 0 };
   }
@@ -106,15 +110,19 @@
    * got, with a hollow stone where it would have stopped once the real one has
    * carried past that spot or come to rest.
    */
-  function drawGhost(ctx, view, ghost, stone) {
+  /** The unswept path up to the stone; after the stone rests it lingers a moment, then fades. */
+  function drawGhost(ctx, view, ghost, stone, time) {
     // After a hit the two paths no longer compare, so the ghost goes.
     if (!ghost || (ghost.done && ghost.stopX !== Infinity)) return;
+    const fade = ghost.done ? Math.min(1, (GHOST_GONE - (time - ghost.doneAt)) / GHOST_FADE) : 1;
+    if (!(fade > 0)) return;
     const { screenX, screenY } = YS.camera;
     const reach = ghost.done ? ghost.stopX : Math.min(ghost.stopX, stone ? stone.x : -Infinity);
     const points = ghost.points.filter((point) => point.x <= reach).map((point) => [screenX(view, point.x), screenY(view, point.y)]);
     if (points.length < 2) return;
     const { light, dark } = YS.config.TEAMS[ghost.team];
     ctx.save();
+    ctx.globalAlpha = fade;
     ctx.lineCap = 'round';
     ctx.setLineDash([10, 9]);
     for (const [width, color] of [[7, 'rgba(27,34,51,0.55)'], [3.5, light]]) {

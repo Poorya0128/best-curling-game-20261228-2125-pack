@@ -108,7 +108,10 @@
     else if (team === match.hammer) hint = ['Click the ice to throw', 'You hold the hammer'];
     if (!app.cutting && match.throwIndex < YS.config.RULES.freeGuardThrows && app.phase === 'aim' && !computer) hint[1] = 'Free guard zone is on';
     const measuring = app.phase === 'reveal' || app.phase === 'done';
-    if (measuring) {
+    if (app.phase === 'done') {
+      title = 'FULL TIME';
+      hint = ['The last end is scored', 'Rematch or head home'];
+    } else if (measuring) {
       title = 'MEASURING';
       hint = ['Closest stones count', 'Scoring passes the hammer'];
     }
@@ -138,7 +141,7 @@
     YS.lighting.drawOverlight(ctx, view, venue, app.time);
     YS.wearLayer.drawWear(ctx, view, app.wear);
     YS.trailLayer.drawTrail(ctx, view, app.trail, app.delivery ? 1 : 0.85);
-    YS.trailLayer.drawGhost(ctx, view, app.ghost, YS.turns.deliveredStone(app));
+    YS.trailLayer.drawGhost(ctx, view, app.ghost, YS.turns.deliveredStone(app), app.time);
     YS.yarnLayer.drawLint(ctx, view, app.lint);
     drawGuide(ctx, app);
     // Under the yarn, so the stretched strand stays on top of the burst.

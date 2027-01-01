@@ -1,6 +1,7 @@
 // What the brooms did. At the first stroke of a throw, the path the stone would
 // have taken unswept is worked out; it is drawn beside the real track as the
-// stone gets there, and once the stone rests the distance gained is called out.
+// stone gets there, and once the stone rests the distance gained is called out
+// while the ghost fades before the next stone.
 (function (YS) {
   'use strict';
 
@@ -24,6 +25,7 @@
     const ghost = app.ghost;
     if (!ghost || ghost.done) return;
     ghost.done = true;
+    ghost.doneAt = app.time;
     if (!stone || !stone.inPlay || ghost.stopX !== Infinity) return;
     ghost.gain = stone.x - ghost.points[ghost.points.length - 1].x;
     if (ghost.gain > 0.15) {
