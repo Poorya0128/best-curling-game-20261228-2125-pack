@@ -1,0 +1,94 @@
+// The bottom edge: weight gauge, handle toggle, sweeping effort and turn card.
+(function (YS) {
+  'use strict';
+
+  const { TEAMS } = YS.config;
+  const { PALETTE, patch, roundedRect, circle, button } = YS.felt;
+  const { panel, caption, region } = YS.widgets;
+
+  const ZONE_COLORS = ['#6d3b67', '#2b5287', '#3d8a84', '#c9742f', '#b4313c'];
+  const GAUGE_WIDTH = 452;
+
+  function drawGauge(ctx, ui, x, y, gauge, team, actions) {
+    const { ZONES, zoneName } = YS.weights;
+    panel(ctx, x - 14, y - 12, GAUGE_WIDTH + 28, 82);
+    let from = 0;
+    ZONES.forEach((zone, index) => {
+      const to = Math.min(1, zone.to);
+      const left = x + from * GAUGE_WIDTH;
+      const width = (to - from) * GAUGE_WIDTH - 2;
+      patch(ctx, (c) => roundedRect(c, left, y + 22, width, 20, 5), ZONE_COLORS[index], { shadow: 0, stitch: 'rgba(255,255,255,0.4)', stitchWidth: 1 });
+      caption(ctx, zone.name.toUpperCase(), left + width / 2, y + 54, { size: 11, align: 'center', color: '#cfe3e0' });
+      from = to;
+    });
+    const knob = x + gauge * GAUGE_WIDTH;
+    patch(ctx, (c) => {
+      c.beginPath();
+      c.moveTo(knob - 9, y + 12);
+      c.lineTo(knob + 9, y + 12);
+      c.lineTo(knob, y + 30);
+      c.closePath();
+    }, PALETTE.snow, { shadow: 2, texture: false });
+    button(ctx, knob, y + 33, 10, TEAMS[team].color);
+    YS.stitchFont.write(ctx, `WEIGHT: ${zoneName(gauge)}`, x, y - 3, 2.4, PALETTE.snow);
+    caption(ctx, 'wheel or W / S', x + GAUGE_WIDTH, y + 5, { size: 12, align: 'right', color: '#a9c9c6' });
+    // Dragging anywhere on the gauge sets the weight directly.
+    region(ui, x - 6, y + 10, GAUGE_WIDTH + 12, 52, (pointerX) => actions.setGauge((pointerX - x) / GAUGE_WIDTH));
+    ui.hits[ui.hits.length - 1].drag = true;
+  }
+
+  function drawHandle(ctx, ui, x, y, handle, actions) {
+    panel(ctx, x, y, 118, 82);
+    const cx = x + 36;
+    const cy = y + 41;
+    circle(ctx, cx, cy, 23);
+    ctx.fillStyle = '#9aa0aa';
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.snow;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    const start = handle > 0 ? -2.4 : -0.7;
+    const end = handle > 0 ? 1.3 : -4.4;
+    ctx.arc(cx, cy, 15, start, end, handle < 0);
+    ctx.stroke();
+    // Arrow head at the leading end of the arc.
+    const tipX = cx + Math.cos(end) * 15;
+    const tipY = cy + Math.sin(end) * 15;
+    const heading = end + (handle * Math.PI) / 2;
+    ctx.fillStyle = PALETTE.snow;
+    ctx.beginPath();
+    ctx.moveTo(tipX + Math.cos(heading) * 10, tipY + Math.sin(heading) * 10);
+    ctx.lineTo(tipX + Math.cos(end) * 7, tipY + Math.sin(end) * 7);
+    ctx.lineTo(tipX - Math.cos(end) * 7, tipY - Math.sin(end) * 7);
+    ctx.fill();
+    caption(ctx, 'curls', x + 90, y + 24, { size: 12, align: 'center', color: '#a9c9c6' });
+    YS.stitchFont.write(ctx, handle > 0 ? 'DOWN' : 'UP', x + 90, y + 34, 2.4, '#ffe08a', { align: 'center' });
+    caption(ctx, 'Q / E', x + 90, y + 66, { size: 12, align: 'center', color: '#a9c9c6' });
+    region(ui, x, y, 118, 82, actions.flipHandle);
+  }
+
+  /** While a stone slides: how hard it is being swept. */
+  function drawEffort(ctx, x, y, effort, human) {
+    panel(ctx, x - 14, y - 12, GAUGE_WIDTH + 28, 82);
+    YS.stitchFont.write(ctx, effort > 0.7 ? 'HURRY HARD!' : effort > 0.05 ? 'SWEEP!' : 'WHOA', x, y - 3, 2.6, effort > 0.05 ? '#ffe08a' : PALETTE.snow);
+    caption(ctx, human ? 'hold the mouse and scrub, or hold Space' : 'their sweepers', x + GAUGE_WIDTH, y + 5, { size: 12, align: 'right', color: '#a9c9c6' });
+    for (let i = 0; i < 24; i++) {
+      const on = i / 24 < effort;
+      patch(ctx, (c) => roundedRect(c, x + i * (GAUGE_WIDTH / 24) + 2, y + 22 - (on ? 3 : 0), GAUGE_WIDTH / 24 - 4, on ? 32 : 26, 4), on ? `hsl(${204 - i * 3}, 74%, ${74 - i}%)` : '#1f4448', {
+        shadow: on ? 2 : 0,
+        texture: false,
+      });
+    }
+  }
+
+  /** `team` is null when the card speaks for neither side. */
+  function drawTurnCard(ctx, x, y, team, title, hint) {
+    const side = TEAMS[team] || { dark: '#1d4a4e', light: '#f6f0e2', color: '#4fa6a0' };
+    panel(ctx, x, y, 250, 82, side.dark, { stitch: side.light });
+    button(ctx, x + 26, y + 27, 12, side.color);
+    YS.stitchFont.write(ctx, title, x + 46, y + 17, 2.4, PALETTE.snow);
+    hint.forEach((line, index) => caption(ctx, line, x + 16, y + 50 + index * 17, { size: 12 }));
+  }
+
+  YS.controlsPanel = Object.freeze({ drawGauge, drawHandle, drawEffort, drawTurnCard, GAUGE_WIDTH });
+})((globalThis.YS = globalThis.YS || {}));

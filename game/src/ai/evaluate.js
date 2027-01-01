@@ -5,6 +5,7 @@
   const { SHEET, STONE } = YS.config;
   const { scoreEnd, distanceToButton, isInHouse } = YS.scoring;
   const { throwsPerEnd } = YS.match;
+  const { isFreeGuard } = YS.boundaries;
 
   /** True when a stone or a strand of yarn stands between the thrower and `stone`. */
   function isSheltered(world, stone) {
@@ -36,12 +37,18 @@
     }
 
     let value = points * (3 + 9 * progress);
+    const early = Math.max(0, 1 - progress * 1.6);
     for (const stone of world.stones) {
       if (!stone.inPlay) continue;
       const sign = stone.team === team ? 1 : -1;
       const closeness = Math.max(0, 1 - distanceToButton(stone) / (SHEET.houseRadius * 1.6));
       value += sign * closeness * 2.2;
       if (isInHouse(stone) && isSheltered(world, stone)) value += sign * 1.4;
+      // Early guards are worth building on, most of all without the hammer.
+      if (isFreeGuard(stone)) {
+        const lane = Math.abs(stone.y) < 1 ? 7 : 4;
+        value += sign * early * lane * (stone.team === match.hammer ? 0.6 : 1);
+      }
     }
     const byId = new Map(world.stones.map((stone) => [stone.id, stone]));
     for (const yarn of world.yarns) {
@@ -49,7 +56,7 @@
       const b = byId.get(yarn.b);
       // A strand strung across the middle lane in front of the house is a wall.
       const isWall = (a.x + b.x) / 2 < -1.5 && Math.min(a.y, b.y) < 0.5 && Math.max(a.y, b.y) > -0.5;
-      value += (yarn.team === team ? 1 : -1) * (1.6 - progress * 0.6 + (isWall ? 2.6 * (1 - progress) : 0));
+      value += (yarn.team === team ? 1 : -1) * (1.6 - progress * 0.6 + (isWall ? 7 * (1 - progress) : 0));
     }
     return value;
   }

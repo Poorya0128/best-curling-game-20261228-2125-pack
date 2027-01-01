@@ -1,0 +1,39 @@
+// Everything that never moves, painted once into a long canvas that the camera
+// then slides across.
+(function (YS) {
+  'use strict';
+
+  const { SHEET } = YS.config;
+
+  const FROM_X = SHEET.releaseX - 6;
+  const TO_X = 10;
+
+  function buildBackdrop(view) {
+    const width = (TO_X - FROM_X) * view.scale;
+    // Very long canvases are limited in area, so the backdrop caps its density.
+    const ratio = Math.min(view.ratio, 2, Math.sqrt(9e7 / (width * view.height)));
+    const canvas = YS.felt.makeCanvas(width * ratio, view.height * ratio);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(ratio, ratio);
+    const map = {
+      s: view.scale,
+      from: FROM_X,
+      width,
+      height: view.height,
+      px: (x) => (x - FROM_X) * view.scale,
+      py: (y) => view.midY + y * view.scale,
+    };
+    YS.villageLayer.paintVillage(ctx, map);
+    YS.sheetLayer.paintSheet(ctx, map);
+    return { canvas, ratio };
+  }
+
+  /** Copies the strip under the camera onto the screen. */
+  function drawBackdrop(ctx, view, backdrop) {
+    const { canvas, ratio } = backdrop;
+    const left = (view.camX - FROM_X) * view.scale - view.width / 2;
+    ctx.drawImage(canvas, left * ratio, 0, view.width * ratio, view.height * ratio, 0, 0, view.width, view.height);
+  }
+
+  YS.backdrop = Object.freeze({ buildBackdrop, drawBackdrop });
+})((globalThis.YS = globalThis.YS || {}));

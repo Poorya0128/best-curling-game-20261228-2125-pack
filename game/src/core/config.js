@@ -16,7 +16,7 @@
     buttonRadius: 0.16,
   });
 
-  const STONE = Object.freeze({ radius: 0.165, restitution: 0.92 });
+  const STONE = Object.freeze({ radius: 0.175, restitution: 0.92 });
 
   // Deceleration of a sliding stone and what a fully worked brush takes off it.
   const ICE = Object.freeze({ friction: 0.3, sweepGlide: 0.14, curl: 0.088, sweepStraighten: 0.34 });
